@@ -1,0 +1,42 @@
+/* Compact touch layout; desktop uses the original design. */
+.map-toggle{display:none}
+@media(max-width:639px){
+ :root{--gut:16px;--nav:56px}
+ .nav{position:absolute}.brand{font-size:21px}.brand-symbol{font-size:23px}
+ .hero{min-height:0;padding:80px 0 28px}.home-layout{gap:20px}
+ .hero .eyebrow{font-size:12px;margin-bottom:12px}
+ .hero h1{font-size:34px;line-height:1.12;margin-bottom:12px}
+ .hero__lead{font-size:14px;line-height:1.55;max-width:38ch}
+ .setup{padding:16px;border-radius:14px}.setup-heading{display:none}
+ .setup h2{font-size:21px;margin-bottom:16px}
+ .mode-grid{grid-template-columns:1fr;gap:10px}
+ .mode{display:grid;grid-template-columns:64px 1fr;column-gap:16px;row-gap:4px;min-height:98px;padding:16px;align-content:center}
+ .mode-top{grid-column:1;grid-row:1/3;display:block;margin:0;align-self:center}
+ .number{font-size:34px;letter-spacing:-1.6px}
+ .mode .radio{position:absolute;right:16px;top:16px;width:16px;height:16px}
+ .mode .title{grid-column:2;grid-row:1;font-size:15px;line-height:1.4;margin:0;padding-right:20px}
+ .mode .desc{grid-column:2;grid-row:2;font-size:13px;line-height:1.5;padding-right:8px}
+ .mode .desc br{display:none}.mode .desc br:after{content:' '}
+ .session-details{gap:6px;padding:16px 0;font-size:12px}
+ .setup .primary{height:52px}.save-note{font-size:12px}
+ body:not([data-view="home"]) main{padding-top:72px;padding-bottom:28px}
+ .quiz-head{margin-bottom:10px}.quiz-head .quiet{min-height:44px}
+ .progress{margin-bottom:16px}.quiz-layout{gap:16px}
+ .question-card{padding:20px 14px;border-radius:12px}
+ .question-card h1{font-size:21px;line-height:1.4;margin-bottom:20px;max-width:none}
+ .q-meta{margin-bottom:12px}.options{gap:9px}
+ .option{padding:12px 10px;gap:10px;min-height:58px;line-height:1.5;font-size:16px}
+ .letter{width:24px;height:26px;align-self:flex-start;margin-top:1px}
+ .q-actions{margin-top:20px;display:grid;grid-template-columns:1fr 1.7fr;gap:10px}
+ .q-actions button{width:100%;font-size:14px;padding:12px 10px;min-height:50px}
+ .navigator{padding:16px;border-radius:12px;display:flex;flex-direction:column}
+ .navigator h2{display:none}.nav-count{order:-2;margin:0 0 12px;display:flex;align-items:baseline;gap:5px}
+ .nav-count b{font-size:25px}.map-toggle{display:block;margin-bottom:12px;min-height:48px}
+ .navigator[data-open="false"] .map-body{display:none}
+ .navigator #finish{border-color:transparent;color:var(--muted);min-height:44px}
+ .nav-grid{margin-top:4px}.result-banner{padding:20px;flex-direction:row;align-items:center;gap:14px}
+ .result-banner h1{font-size:25px;margin-bottom:10px}.result-banner p{font-size:13px}
+ .score{width:88px;height:88px;padding:4px}.score>span{font-size:28px}.score small{font-size:16px}
+ .review{padding:16px}.review h3{font-size:18px}.filter{margin-top:28px}
+ .footer-inner{padding:20px 0;min-height:100px;font-size:12px}.footer-note{font-size:12px}
+}
