@@ -4,19 +4,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
 let storageOK=true;function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{storageOK=false}}
 const subjects={
-  databases:{name:'Базы данных',file:'questions.json',theme:'#161c1a'},
-  analysis:{name:'Анализ данных',file:'questions-data-analysis.json',theme:'#f7f7f5'}
+  databases:{name:'Базы данных',file:'questions.json',theme:'#101614'},
+  analysis:{name:'Анализ данных',file:'questions-data-analysis.json',theme:'#0a0d14'}
 };
 let subject=new URL(document.baseURI).searchParams.get('subject')||read('practice-subject','databases');
 if(!subjects[subject])subject='databases';
 const sessionKey=()=>subject==='databases'?'practice-session':'practice-session-analysis';
 let bank=null,session=read(sessionKey(),null),mode=30,page=0,showAll=false,mapOpen=false,loadVersion=0;
-const subjectSelect=$('#subject');
 $('.brand').onclick=event=>{event.preventDefault();if(bank)home()};
-subjectSelect.value=subject;
-subjectSelect.onchange=()=>{
+function chooseSubject(next){
+  if(!subjects[next]||next===subject)return;
   if(session)save();
-  subject=subjectSelect.value;write('practice-subject',subject);
+  subject=next;write('practice-subject',subject);
   const url=new URL(document.baseURI);url.searchParams.set('subject',subject);
   window.history.replaceState(null,'',url);
   session=read(sessionKey(),null);
@@ -24,7 +23,9 @@ subjectSelect.onchange=()=>{
   bank=null;mode=30;page=0;showAll=false;mapOpen=false;
   $('#finish-dialog').close();window.scrollTo(0,0);init();
 };
+document.querySelectorAll('[data-subject-choice]').forEach(button=>button.onclick=()=>chooseSubject(button.dataset.subjectChoice));
 function updateSubject(){
+  document.querySelectorAll('[data-subject-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.subjectChoice===subject)));
   document.documentElement.dataset.subject=subject;
   document.title='Тесты — '+subjects[subject].name;
   $('meta[name="theme-color"]').content=subjects[subject].theme;
@@ -36,7 +37,7 @@ function save(){write(sessionKey(),session)}
 function home(){
 document.body.dataset.view='home';
 const count=bank?.questions.length||0;
-main.innerHTML=`<section class="hero hero--split" data-enter><div class="wrap"><div class="hero-text home-layout"><div class="cat-stage" aria-hidden="true"><img class="subject-cat subject-cat--${subject}" src="assets/cats/${subject}.png" alt="" width="1254" height="1254" fetchpriority="high"></div><div class="setup app-frame"><h1>Начать сессию</h1><div class="mode-grid" role="group" aria-label="Количество вопросов"><button class="mode ${mode===30?'selected':''}" data-mode="30" aria-pressed="${mode===30}"><span class="mode-top"><span class="number">30</span><span class="radio" aria-hidden="true"></span></span><span class="title">Быстрая практика</span><span class="desc">Случайные вопросы</span></button><button class="mode ${mode===count?'selected':''}" data-mode="${count}" aria-pressed="${mode===count}"><span class="mode-top"><span class="number">${count}</span><span class="radio" aria-hidden="true"></span></span><span class="title">Полный разбор</span><span class="desc">Все вопросы</span></button></div><button class="primary wide btn btn--primary" id="start" ${count<mode?'disabled':''}>Начать тест</button><p class="save-note">Прогресс сохраняется</p>${session&&!session.finished?`<div class="resume"><span>Сохранённый тест <b>${session.answers.filter(x=>x!==null).length}/${session.questions.length}</b></span><button class="quiet" id="resume">Продолжить</button></div>`:''}</div></div></div></section>${!storageOK?'<p class="notice">Не удалось сохранить прогресс. Не закрывайте страницу до завершения теста.</p>':''}`;
+main.innerHTML=`<section class="hero hero--split session-screen" data-enter><div class="wrap"><div class="hero-text home-layout"><div class="cat-stage" aria-hidden="true"><img class="subject-cat subject-cat--${subject}" src="assets/cats/${subject}.webp" alt="" width="1254" height="1254" fetchpriority="high"></div><div class="setup app-frame" data-visual><div class="setup-intro"><span class="setup-label">${subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div><h1>Новая сессия</h1><div class="mode-grid" role="group" aria-label="Количество вопросов"><button class="mode ${mode===30?'selected':''}" data-mode="30" aria-pressed="${mode===30}"><span class="mode-top"><span class="number">30<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span><span class="title">Короткий тест</span><span class="desc">Случайные вопросы</span></button><button class="mode ${mode===count?'selected':''}" data-mode="${count}" aria-pressed="${mode===count}"><span class="mode-top"><span class="number">${count}<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span><span class="title">Полный тест</span><span class="desc">Все вопросы</span></button></div><button class="primary wide btn btn--primary" id="start" ${count<mode?'disabled':''}><span>Начать тест</span><span class="start-arrow" aria-hidden="true">↗</span></button><p class="save-note">Прогресс сохраняется</p>${session&&!session.finished?`<div class="resume"><span>Сохранённый тест <b>${session.answers.filter(x=>x!==null).length}/${session.questions.length}</b></span><button class="quiet" id="resume">Продолжить</button></div>`:''}</div></div></div></section>${!storageOK?'<p class="notice">Не удалось сохранить прогресс. Не закрывайте страницу до завершения теста.</p>':''}`;
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;home();document.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})});
 $('#start').onclick=()=>{if(count>=mode)start(bank.questions,mode)};
 if($('#resume'))$('#resume').onclick=quiz;
