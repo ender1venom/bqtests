@@ -66,3 +66,11 @@ body:not([data-view="home"]) main{max-width:1200px;padding-top:calc(var(--nav) +
 @media(max-width:359px){:root{--gut:16px}.setup{padding:20px}.setup-intro{font-size:12px}.session-status{font-size:11px}.mode{padding:12px}.mode .title{font-size:12px}.mode .desc{font-size:12px}.number{font-size:32px}}
 
 .skip{left:max(var(--gut),calc((100vw - 1200px)/2))}
+
+/* Subject selection belongs outside an active test. */
+body[data-view="quiz"] .subject-switch{display:none}
+@media(max-width:767px){
+ body[data-view="quiz"]{--nav:72px}
+ body[data-view="quiz"] .nav-inner{flex-wrap:nowrap}
+ body[data-view="quiz"] .brand{width:auto}
+}
