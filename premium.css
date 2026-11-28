@@ -68,7 +68,7 @@ body:not([data-view="home"]) main{max-width:1200px;padding-top:calc(var(--nav) +
 .skip{left:max(var(--gut),calc((100vw - 1200px)/2))}
 
 /* Subject selection belongs outside an active test. */
-body[data-view="quiz"] .subject-switch{display:none}
+body[data-view="quiz"] .subject-switch,.subject-switch[hidden]{display:none}
 @media(max-width:767px){
  body[data-view="quiz"]{--nav:72px}
  body[data-view="quiz"] .nav-inner{flex-wrap:nowrap}
