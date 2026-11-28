@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const {parse,prepare,rtfToText,sample}=require('./dist/core.js');
+const {parse,prepare,rtfToText,sample}=require('../core.js');
 const block=(n)=>`?????${n%5+1}\n##### Вопрос ${n}?\n????? А\n????? Б\n????? В\n????? Г\n????? Д`;
 const bank=parse(Array.from({length:500},(_,i)=>block(i)).join('\n')).questions;
 assert.equal(bank.length,500);
