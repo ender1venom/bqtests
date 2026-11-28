@@ -4,14 +4,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
 let storageOK=true;function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{storageOK=false}}
 const subjects={
-  databases:{name:'Базы данных',file:'questions.json',topics:['SQL','Модели данных','Транзакции','Нормализация'],theme:'#161c1a'},
-  analysis:{name:'Анализ данных',file:'questions-data-analysis.json',topics:['Статистика','Подготовка данных','Визуализация','Машинное обучение'],theme:'#f7f7f5'}
+  databases:{name:'Базы данных',file:'questions.json',theme:'#161c1a'},
+  analysis:{name:'Анализ данных',file:'questions-data-analysis.json',theme:'#f7f7f5'}
 };
 let subject=new URL(document.baseURI).searchParams.get('subject')||read('practice-subject','databases');
 if(!subjects[subject])subject='databases';
 const sessionKey=()=>subject==='databases'?'practice-session':'practice-session-analysis';
 let bank=null,session=read(sessionKey(),null),mode=30,page=0,showAll=false,mapOpen=false,loadVersion=0;
 const subjectSelect=$('#subject');
+$('.brand').onclick=event=>{event.preventDefault();if(bank)home()};
 subjectSelect.value=subject;
 subjectSelect.onchange=()=>{
   if(session)save();
@@ -27,8 +28,6 @@ function updateSubject(){
   document.documentElement.dataset.subject=subject;
   document.title='Тесты — '+subjects[subject].name;
   $('meta[name="theme-color"]').content=subjects[subject].theme;
-  $('.footer-inner>span').textContent='Тесты — '+subjects[subject].name;
-  $('.edition').textContent=bank?bank.questions.length+' вопросов':'Загрузка…';
 }
 
 if(bank&&(!Array.isArray(bank.questions)||!bank.questions.length))bank=null;
@@ -37,7 +36,7 @@ function save(){write(sessionKey(),session)}
 function home(){
 document.body.dataset.view='home';
 const count=bank?.questions.length||0;
-main.innerHTML=`<section class="hero hero--split" data-enter><div class="wrap"><div class="hero-text home-layout"><div class="hero-copy"><p class="eyebrow"><span class="tag-square"></span> Самоподготовка / ${subjects[subject].name}</p><h1 class="mo-lt__type" data-moment="liquid-type" data-moment-opts='{"strength":0.35}'>${subjects[subject].name}.<br><span>Проверьте себя.</span></h1><p class="hero__lead">От первого ответа до уверенного результата.<br class="desktop-br"> Решайте тесты и возвращайтесь к ошибкам.</p><div class="topic-list" aria-label="Темы банка">${subjects[subject].topics.map(topic=>`<span>${topic}</span>`).join('')}</div><div class="collection-note"><span class="collection-symbol" aria-hidden="true">{ }</span><span><b>${count} вопросов в коллекции</b><span>Пять вариантов. Один верный ответ.</span></span></div></div><div class="setup app-frame" data-visual><div class="setup-heading"><span class="eyebrow">Новая сессия</span><span class="mono">30 / ${count}</span></div><h2>Выберите свой темп</h2><div class="mode-grid" role="group" aria-label="Количество вопросов"><button class="mode ${mode===30?'selected':''}" data-mode="30" aria-pressed="${mode===30}"><span class="mode-top"><span class="number">30</span><span class="radio" aria-hidden="true"></span></span><span class="title">Быстрая практика</span><span class="desc">Случайная подборка<br> из всей коллекции</span><span class="mode-label">Один подход</span></button><button class="mode ${mode===count?'selected':''}" data-mode="${count}" aria-pressed="${mode===count}"><span class="mode-top"><span class="number">${count}</span><span class="radio" aria-hidden="true"></span></span><span class="title">Полный разбор</span><span class="desc">Весь банк вопросов<br> в случайном порядке</span><span class="mode-label">Большая сессия</span></button></div><div class="session-details"><div><span>Ограничение времени</span><b>Без таймера</b></div><div><span>Порядок ответов</span><b>Случайный</b></div></div><button class="primary wide btn btn--primary" id="start" ${count<mode?'disabled':''}>Начать тест</button><p class="save-note"><span aria-hidden="true">◈</span> Прогресс сохранится в браузере</p>${session&&!session.finished?`<div class="resume"><span>Сохранённый тест <b>${session.answers.filter(x=>x!==null).length}/${session.questions.length}</b></span><button class="quiet" id="resume">Продолжить</button></div>`:''}</div></div></div></section>${!storageOK?'<p class="notice">Не удалось сохранить прогресс. Не закрывайте страницу до завершения теста.</p>':''}`;
+main.innerHTML=`<section class="hero hero--split" data-enter><div class="wrap"><div class="hero-text home-layout"><div class="cat-stage" aria-hidden="true"><img class="subject-cat subject-cat--${subject}" src="assets/cats/${subject}.png" alt="" width="1254" height="1254" fetchpriority="high"></div><div class="setup app-frame"><h1>Начать сессию</h1><div class="mode-grid" role="group" aria-label="Количество вопросов"><button class="mode ${mode===30?'selected':''}" data-mode="30" aria-pressed="${mode===30}"><span class="mode-top"><span class="number">30</span><span class="radio" aria-hidden="true"></span></span><span class="title">Быстрая практика</span><span class="desc">Случайные вопросы</span></button><button class="mode ${mode===count?'selected':''}" data-mode="${count}" aria-pressed="${mode===count}"><span class="mode-top"><span class="number">${count}</span><span class="radio" aria-hidden="true"></span></span><span class="title">Полный разбор</span><span class="desc">Все вопросы</span></button></div><button class="primary wide btn btn--primary" id="start" ${count<mode?'disabled':''}>Начать тест</button><p class="save-note">Прогресс сохраняется</p>${session&&!session.finished?`<div class="resume"><span>Сохранённый тест <b>${session.answers.filter(x=>x!==null).length}/${session.questions.length}</b></span><button class="quiet" id="resume">Продолжить</button></div>`:''}</div></div></div></section>${!storageOK?'<p class="notice">Не удалось сохранить прогресс. Не закрывайте страницу до завершения теста.</p>':''}`;
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;home();document.querySelector('[data-mode="'+mode+'"]').focus({preventScroll:true})});
 $('#start').onclick=()=>{if(count>=mode)start(bank.questions,mode)};
 if($('#resume'))$('#resume').onclick=quiz;
