@@ -74,3 +74,16 @@ body[data-view="quiz"] .subject-switch,.subject-switch[hidden]{display:none}
  body[data-view="quiz"] .nav-inner{flex-wrap:nowrap}
  body[data-view="quiz"] .brand{width:auto}
 }
+
+button.cat-change {background:transparent;border:0;padding:0;cursor:pointer;pointer-events:auto;color:inherit}
+.cat-change:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.ginger-cat {font-size:clamp(6rem,18vw,16rem);line-height:1.2}
+.option:disabled {opacity:1;cursor:default}
+.option[data-verdict=correct] {border:2px solid #70d9ab;background:#183e32;color:#ecfff6}
+.option[data-verdict=wrong] {border:2px solid #ed9995;background:#422728;color:#fff2f1}
+.personal-ranking,.review-details {margin:12px 0;text-align:left}
+.personal-ranking summary,.review-details summary {padding:10px 0;cursor:pointer;font-weight:600}
+.personal-ranking ol {max-height:12rem;overflow:auto;padding-inline-start:2rem}
+.answer-feedback {line-height:1.45;margin:12px 0}
+@media(prefers-reduced-motion:no-preference){.cat-change>* ,.answer-feedback {animation:quiz-reveal .23s ease-out}@keyframes quiz-reveal{from{opacity:.45;translate:0 4px}to{opacity:1;translate:0 0}}}
+@media(max-width:600px){.result-banner{padding:14px;gap:8px}.result-banner h1{font-size:1.45rem}.result-actions{gap:6px}.review-details summary,.personal-ranking summary{min-height:44px}}
