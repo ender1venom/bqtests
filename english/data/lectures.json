@@ -4183,7 +4183,7 @@
             ],
             [
               "Soft copy output is something that is temporary or is available only as long as the output device is turned on. ",
-              "Вывод мягкой копии - это то, что является временным или доступно только до тех пор, пока устройство вывода включено."
+              "Результат вывода в электронной форме доступен временно, например только пока включено устройство вывода."
             ],
             [
               "Contrary to these are hard copy output which is permanent. ",
@@ -4743,7 +4743,7 @@
                 "text": [
                   [
                     "Primary Memory/Main Memory",
-                    "Первичная память/Главная память"
+                    "Первичная (основная) память"
                   ]
                 ]
               }
@@ -5938,7 +5938,7 @@
                 "text": [
                   [
                     "Primary Memory/Main Memory",
-                    "Первичная память/Главная память"
+                    "Первичная (основная) память"
                   ]
                 ]
               }
@@ -6516,7 +6516,7 @@
             ],
             [
               "The server version has a variant (enterprise) intended for large sites. ",
-              "Версия сервера имеет вариант (предприятие), предназначенный для крупных сайтов."
+              "У серверной версии есть корпоративная редакция, рассчитанная на крупные организации."
             ],
             [
               "The various versions are tuned differently, each one optimized for its expected environment. ",
@@ -6720,7 +6720,7 @@
             ],
             [
               "For this reason, drivers must be written with great care.",
-              "По этой причине драйверы должны быть написаны с большой осторожностью."
+              "Поэтому драйверы необходимо писать особенно тщательно."
             ]
           ]
         },
@@ -6729,7 +6729,7 @@
           "text": [
             [
               "Above the microkernel and device drivers is the upper portion of the operating system, called the executive. ",
-              "Над микроядром и драйверами устройств находится верхняя часть операционной системы, называемая исполнительной."
+              "Над микроядром и драйверами устройств находится верхний уровень операционной системы, называемый исполнительной подсистемой (Executive)."
             ],
             [
               "The executive is architecture independent and can be ported to new machines with relatively little effort. ",
@@ -7635,7 +7635,7 @@
                 "text": [
                   [
                     "S.No",
-                    "С.Но"
+                    "№ п/п"
                   ]
                 ]
               }
@@ -8061,7 +8061,7 @@
           "text": [
             [
               "Digitizer is an input device which converts analog information into digital form. ",
-              "Digitizer - это устройство ввода, которое преобразует аналоговую информацию в цифровую форму."
+              "Дигитайзер — это устройство ввода, которое преобразует аналоговую информацию в цифровую форму."
             ],
             [
               "Digitizer can convert a signal from the television or camera into a series of numbers that could be stored in a computer. ",
@@ -8352,7 +8352,7 @@
           "text": [
             [
               "Device drivers operate inside the OS kernel layer. ",
-              "Драйверы устройств работают внутри слоя ядра ОС."
+              "Драйверы устройств работают на уровне ядра ОС."
             ],
             [
               "They work in a highly privileged environment because they need low-level access to hardware operations to function. ",
@@ -8368,7 +8368,7 @@
             ],
             [
               "Device drivers must receive advice from the operating system to access and execute device instructions. ",
-              "Чтобы получать доступ к устройству и выполнять его команды, драйверы должны взаимодействовать с операционной системой."
+              "Драйверы получают указания от операционной системы, чтобы обращаться к устройству и выполнять его команды."
             ],
             [
               "After completing the job, they transmit the hardware device’s output or message to the operating system. ",
@@ -8394,7 +8394,7 @@
           "text": [
             [
               "Device drivers enable peripheral devices, such as printers or keyboards, to interact with the computer. ",
-              "Драйверы устройств позволяют периферийным устройствам, таким как принтеры или клавиатуры, взаимодействовать с компьютером."
+              "Драйверы позволяют периферийным устройствам, например принтерам или клавиатурам, взаимодействовать с компьютером."
             ],
             [
               "The following outlines the steps developers or programmers can take while developing device drivers for operating systems such as Windows, Linux, or macOS.",
@@ -8436,11 +8436,11 @@
             ],
             [
               "If the primary device is a system on chip, developers should know how the driver interacts with its firmware and command protocols. ",
-              "Если основное устройство представляет собой систему на кристалле, разработчики должны понимать, как драйвер взаимодействует с её прошивкой и протоколами команд."
+              "Если основное устройство представляет собой систему на кристалле, разработчику нужно понимать, как драйвер взаимодействует с её микропрограммой и командными протоколами."
             ],
             [
               "Additionally, developers should be prepared for documentation to fall short when handling a new type of hardware. ",
-              "Кроме того, разработчики должны быть готовы к тому, что документация не будет работать при обработке нового типа оборудования."
+              "При работе с новым типом оборудования разработчику следует быть готовым к тому, что документация окажется неполной."
             ],
             [
               "Thus, they should be ready to perform more tests than usual.",
@@ -8478,7 +8478,7 @@
             ],
             [
               "Similarly, if anything goes wrong when drivers are operating in highly privileged settings, operational concerns may occur. ",
-              "Аналогичным образом, если что-то идет не так, когда драйверы работают в очень привилегированных условиях, могут возникнуть операционные проблемы."
+              "Сбой драйвера, работающего с повышенными привилегиями, может нарушить работу системы."
             ],
             [
               "Thus, developers should take advantage of the information in the driver development documentation available for the selected operating system, be it Windows or Linux. ",
@@ -8704,7 +8704,7 @@
             ],
             [
               "They should also run functional tests to ensure the device drivers work as expected. ",
-              "Они также должны провести функциональные тесты, чтобы убедиться, что драйверы устройств работают, как и ожидалось."
+              "Им также следует провести функциональное тестирование, чтобы убедиться в правильной работе драйверов устройств."
             ],
             [
               "They should also be ready to make changes to the hardware to ensure smooth operation. ",
@@ -8725,7 +8725,7 @@
           "text": [
             [
               "9 Types of Device Drivers",
-              "9 типов драйверов устройств"
+              "Девять типов драйверов устройств"
             ]
           ]
         },
@@ -8839,7 +8839,7 @@
             ],
             [
               "Character drivers",
-              "Символьные драйверы"
+              "Драйверы символьных устройств"
             ]
           ]
         },
@@ -8860,7 +8860,7 @@
             ],
             [
               "Character drivers do not handle input/output (I/O) through the buffer cache, so they are more flexible in handling I/O. ",
-              "Символьные драйверы не обрабатывают ввод-вывод через буферный кэш, поэтому могут управлять им более гибко."
+              "Драйверы символьных устройств выполняют ввод и вывод без буферного кэша, что делает обработку ввода и вывода более гибкой."
             ],
             [
               "They are paired with block devices to circumvent the buffer cache to offer raw I/O operations straight to the program address space of the user. ",
@@ -8885,7 +8885,7 @@
             ],
             [
               "Block drivers",
-              "Блочные драйверы"
+              "Драйверы блочных устройств"
             ]
           ]
         },
@@ -8931,7 +8931,7 @@
             ],
             [
               "Original equipment manufacturer (OEM) drivers",
-              "Драйверы производителя оборудования (OEM)"
+              "Драйверы производителя оригинального оборудования (OEM)"
             ]
           ]
         },
@@ -8956,11 +8956,11 @@
             ],
             [
               "OEMs can create their proprietary device drivers, which need to be installed separately after installing the OS. ",
-              "OEM-производители могут создавать свои запатентованные драйверы устройств, которые необходимо устанавливать отдельно после установки ОС."
+              "Производители оборудования могут выпускать собственные закрытые драйверы устройств, которые нужно устанавливать отдельно после установки ОС."
             ],
             [
               "OEM drivers enable hardware such as keyboards to communicate with the host OS. ",
-              "Драйверы OEM позволяют оборудованию, такому как клавиатуры, взаимодействовать с ОС хоста."
+              "Драйверы производителей обеспечивают взаимодействие оборудования, например клавиатур, с операционной системой компьютера."
             ],
             [
               "For instance, OEM drivers enable functions such as integrating the lighting control system with OEM hardware in Google Assistant and Alexa.",
@@ -9078,7 +9078,7 @@
             ],
             [
               "Some motherboards have drivers that support video and audio. ",
-              "Некоторые материнские платы имеют драйверов, которые поддерживают видео и аудио."
+              "У некоторых материнских плат есть драйверы для работы с видео и звуком."
             ],
             [
               "Motherboard drivers are specific for the chipset model, such as B460 for Intel computers. ",
@@ -9108,7 +9108,7 @@
           "text": [
             [
               "Open-source drivers refer to drivers that are released under a free and open-source license. ",
-              "Драйверы с открытым исходным кодом выпускаются под свободной лицензией."
+              "Драйверы с открытым исходным кодом выпускаются по свободной открытой лицензии."
             ],
             [
               "For instance, open-source graphic drivers control the output to the display if the display is part of the graphics hardware. ",
@@ -9163,7 +9163,7 @@
             ],
             [
               "Device drivers for accessing storage systems",
-              "Драйверы устройств для доступа к системам хранения"
+              "Драйверы устройств для доступа к системам хранения данных"
             ]
           ]
         },
@@ -9196,7 +9196,7 @@
             ],
             [
               "Users must install drivers from the manufacturer’s website if they are not automatically detected.",
-              "Пользователи должны устанавливать драйверы с веб-сайта производителя, если они не обнаружены автоматически."
+              "Если система не находит драйверы автоматически, пользователю нужно установить их с сайта производителя."
             ]
           ]
         },
@@ -9669,7 +9669,7 @@
           "text": [
             [
               "Assembly language (ASM) is also a type of low-level programming language that is designed for specific processors. ",
-              "Язык сборки (ASM) также является типом низкоуровневого языка программирования, предназначенного для конкретных процессоров."
+              "Язык ассемблера (ASM) — это низкоуровневый язык программирования для конкретных процессоров."
             ],
             [
               "It represents the set of instructions in a symbolic and human-understandable form. ",
@@ -11189,7 +11189,7 @@
             ],
             [
               "Ruby",
-              "Руби"
+              "Ruby (язык программирования)"
             ]
           ]
         },
@@ -11282,7 +11282,7 @@
                 "text": [
                   [
                     "Ruby is slower than other programming languages.",
-                    "Рубин медленнее, чем другие языки программирования."
+                    "Программы на Ruby работают медленнее, чем программы на некоторых других языках."
                   ]
                 ]
               }
@@ -11293,7 +11293,7 @@
                 "text": [
                   [
                     "It is very difficult for programmers to debug the code written in Ruby.",
-                    "Гремярам очень сложно отломить код, написанный Руби."
+                    "Программистам бывает трудно отлаживать код на Ruby."
                   ]
                 ]
               }
@@ -11765,7 +11765,7 @@
             ],
             [
               "It contains a set/collection of characters that should be enclosed within double inverted commas.",
-              "Он содержит набор/сбор символов, которые должны быть включены в двойные перевернутые запятые."
+              "Это последовательность символов, которую заключают в двойные кавычки."
             ]
           ]
         },
@@ -13019,7 +13019,7 @@
                 "text": [
                   [
                     "When it comes to performance, the application server greatly improves application performance as it is based on the client-server model.",
-                    "Когда дело доходит до производительности, сервер приложений значительно повышает производительность приложения, поскольку он основан на модели клиент-сервер."
+                    "Сервер приложений заметно повышает производительность приложения благодаря архитектуре «клиент — сервер»."
                   ]
                 ]
               }
@@ -13374,7 +13374,7 @@
             ],
             [
               "For e.g., if you are having a large customer base, the application performance should be of topmost priority. ",
-              "Например, если у вас большая клиентская база, производительность приложения должна быть в высшей степени приоритетной."
+              "Например, если у приложения много пользователей, его производительность должна быть одним из главных приоритетов."
             ],
             [
               "And if your company is small, the cost might be a factor as well. calability and administration are also one of the major factors to look into if your application is growing each day.",
@@ -14047,7 +14047,7 @@
                 "text": [
                   [
                     "Time wastage: Wasting too much time on the internet surfing on social media apps and doing nothing decreases your productivity rather than wasting time on scrolling social media apps one should utilize that time in doing something skillful and even more productive.",
-                    "Трата времени: трата слишком много времени в интернет-серфинге в приложениях социальных сетей и бездействие снижает вашу производительность, а не тратит время на прокрутку приложений для социальных сетей, нужно использовать это время при создании чего-то искусного и даже более продуктивного."
+                    "Потеря времени: если подолгу листать соцсети и бесцельно сидеть в Интернете, продуктивность снижается. Это время можно использовать, чтобы освоить полезный навык или заняться чем-то более продуктивным."
                   ]
                 ]
               }
