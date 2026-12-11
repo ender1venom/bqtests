@@ -87,3 +87,232 @@ button.cat-change {background:transparent;border:0;padding:0;cursor:pointer;poin
 .answer-feedback {line-height:1.45;margin:12px 0}
 @media(prefers-reduced-motion:no-preference){.cat-change>* ,.answer-feedback {animation:quiz-reveal .23s ease-out}@keyframes quiz-reveal{from{opacity:.45;translate:0 4px}to{opacity:1;translate:0 0}}}
 @media(max-width:600px){.result-banner{padding:14px;gap:8px}.result-banner h1{font-size:1.45rem}.result-actions{gap:6px}.review-details summary,.personal-ranking summary{min-height:44px}}
+
+:root[data-subject="variants"] {
+  --p-bg: #171020;
+  --p-surface: #23192d;
+  --p-ink: #faf3fa;
+  --p-muted: #c1afc9;
+  --p-accent: #f6c67b;
+  --p-accent-ink: #2d1a0b;
+  --p-action: var(--p-accent);
+  --p-action-ink: var(--p-accent-ink);
+  --p-inv-bg: #faf3fa;
+  --p-inv-surface: #ede3ef;
+  --p-inv-ink: #23192d;
+  --p-inv-muted: #66516e;
+  --p-inv-accent: #765016;
+  --p-inv-accent-ink: #fff6e7;
+  --p-inv-action: var(--p-inv-accent);
+  --p-inv-action-ink: var(--p-inv-accent-ink);
+}
+
+[data-subject="variants"] .subject-switch button[aria-pressed="true"] {
+  background: var(--selected);
+  border-color: color-mix(in srgb, var(--accent) 43%, var(--line));
+  color: var(--accent);
+}
+
+.exam-setup .setup-label {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.variant-picker {
+  display: grid;
+  gap: 12px;
+}
+
+.variant-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.variant-choice,
+.variant-random {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--tile);
+  text-align: left;
+}
+
+.variant-choice:hover,
+.variant-random:hover {
+  border-color: var(--muted);
+  background: var(--hover);
+}
+
+.variant-picker button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--selected);
+}
+
+.variant-choice {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+  padding: 15px;
+}
+
+.variant-choice-number {
+  color: var(--ink);
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.06em;
+  line-height: 1;
+}
+
+.variant-choice-label,
+.variant-random-copy small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.variant-choice .radio {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.variant-random {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+}
+
+.variant-random-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--selected);
+  color: var(--accent);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.variant-random-copy {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.variant-random .radio {
+  margin: 0;
+}
+
+.variant-picker button[aria-pressed="true"] .radio {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.variant-picker button[aria-pressed="true"] .radio::after {
+  width: 5px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--p-accent-ink);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  content: '';
+}
+
+[data-subject="variants"] :is(.question-text, .answer-content, .answer-feedback-text) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-text:has(+ .question-code) {
+  margin-bottom: 12px;
+}
+
+.question-code {
+  max-width: 100%;
+  margin: 0 0 24px;
+  overflow-x: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 clamp(13px, 2vw, 15px)/1.6 var(--font-mono);
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.question-code code {
+  font: inherit;
+}
+
+[data-subject="variants"] .option {
+  align-items: flex-start;
+}
+
+[data-subject="variants"] .option .letter {
+  margin-top: 1px;
+}
+
+[data-subject="variants"] dialog::backdrop {
+  background: #120b1acc;
+}
+
+@media (max-width: 430px) {
+  .subject-switch {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .subject-switch button {
+    flex: 1 0 auto;
+    padding-inline: 5px;
+    font-size: 12px;
+  }
+
+  .variant-options {
+    gap: 8px;
+  }
+
+  .variant-choice {
+    padding: 11px 9px;
+  }
+
+  .variant-choice-number {
+    font-size: 28px;
+  }
+
+  .variant-choice .radio {
+    top: 8px;
+    right: 8px;
+    width: 14px;
+    height: 14px;
+  }
+
+  .variant-random {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 359px) {
+  [data-subject="variants"] .cat-stage {
+    height: 166px;
+  }
+
+  [data-subject="variants"] .cat-stage .subject-cat {
+    height: 146px;
+  }
+
+  .hero .exam-setup h1 {
+    font-size: 24px;
+  }
+}
