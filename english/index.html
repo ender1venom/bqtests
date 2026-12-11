@@ -6,8 +6,8 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#faf9f6">
   <title>Лекции по английскому</title>
-  <link rel="stylesheet" href="reader.css">
-  <script defer src="reader.js"></script>
+  <link rel="stylesheet" href="reader.css?v=inline-1">
+  <script defer src="reader.js?v=inline-1"></script>
 </head>
 <body>
   <div class="lecture-toolbar">
@@ -24,15 +24,9 @@
     <p id="lecture-status" role="status">Загрузка лекции…</p>
     <article id="lecture-body" lang="en" aria-labelledby="lecture-title"></article>
   </main>
-  <aside id="translation" aria-label="Перевод" hidden>
-    <div class="translation-header">
-      <strong id="translation-source" lang="en"></strong>
-      <button id="translation-sentence" type="button" aria-label="Перевести предложение" title="Перевести предложение" hidden>
-        <span class="sentence-icon" aria-hidden="true"></span>
-      </button>
-      <button id="translation-close" type="button" aria-label="Закрыть перевод">×</button>
-    </div>
-    <div id="translation-text" lang="ru" aria-live="polite" aria-atomic="true"></div>
-  </aside>
+  <button id="sentence-action" type="button" aria-label="Перевести предложение" title="Перевести предложение" hidden>
+    <span class="sentence-icon" aria-hidden="true"></span>
+  </button>
+  <div id="translation-announcement" lang="ru" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

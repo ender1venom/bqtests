@@ -20,7 +20,7 @@
   --muted: #58625b;
   --line: #dddeda;
   --accent: #245f49;
-  --selection: #dcebe3;
+  --translation: #e5eee3;
   --ui-font: Geist, system-ui, sans-serif;
   --text-font: Georgia, 'Times New Roman', serif;
   --toolbar-height: 74px;
@@ -188,124 +188,76 @@ body {
   vertical-align: top;
 }
 
-.word {
+.word,
+.sentence-translation {
+  border-radius: 3px;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.word {
-  border-radius: 2px;
-}
-
-.word:hover {
+.word:hover,
+.sentence-translation:hover {
   text-decoration: underline;
   text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
+  text-decoration-thickness: .06em;
   text-underline-offset: .17em;
 }
 
-.word.is-active,
-.sentence.is-active {
-  background: var(--selection);
+.word[lang="ru"],
+.sentence-translation[lang="ru"] {
+  padding-inline: .06em;
+  background: var(--translation);
+  color: #204a37;
+  text-decoration: underline;
+  text-decoration-color: #79a48c;
+  text-decoration-thickness: .06em;
+  text-underline-offset: .17em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
 
-#translation {
-  position: fixed;
-  z-index: 3;
-  inset: auto var(--gutter) max(16px, env(safe-area-inset-bottom));
-  max-width: 550px;
-  max-height: min(44vh, 350px);
-  margin-inline: auto;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 14px 18px 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  box-shadow: 0 10px 48px #18291f21;
-}
-
-.translation-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
-#translation-source {
-  flex: 1;
-  min-width: 0;
-  padding-top: 7px;
-  color: var(--muted);
-  font: 500 14px/1.45 var(--ui-font);
-  overflow-wrap: anywhere;
-}
-
-#translation-sentence,
-#translation-close {
-  display: grid;
-  flex: 0 0 40px;
+#sentence-action {
+  display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 26px;
+  height: 24px;
+  margin-inline: .3em .13em;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  font: 400 24px/1 var(--ui-font);
+  border-radius: 5px;
+  background: var(--translation);
+  color: var(--accent);
+  font: 400 14px/1 var(--ui-font);
+  vertical-align: .05em;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-#translation-sentence {
-  background: var(--selection);
-  color: var(--accent);
-}
-
-#translation-sentence:hover {
+#sentence-action:hover {
   background: #c9e0d4;
 }
 
 .sentence-icon {
   display: block;
-  width: 17px;
-  height: 12px;
+  width: 13px;
+  height: 10px;
   border-block: 1.5px solid currentColor;
   background: linear-gradient(currentColor, currentColor) left center / 65% 1.5px no-repeat;
 }
 
-#translation-close:hover {
-  background: var(--selection);
-  color: var(--accent);
-}
-
-#translation-text {
-  font: 400 16px/1.55 var(--ui-font);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+#translation-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (max-width: 720px) {
   :root {
     --toolbar-height: 62px;
-  }
-
-}
-
-@media (max-width: 1399px) {
-  body:has(#translation:not([hidden])) .lecture {
-    padding-bottom: min(52vh, 410px);
-  }
-}
-
-@media (min-width: 1400px) {
-  #translation {
-    inset: calc(var(--toolbar-height) + 30px) 22px auto auto;
-    width: 295px;
-    max-height: calc(100vh - var(--toolbar-height) - 52px);
   }
 }
 
