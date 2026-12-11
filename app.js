@@ -33,6 +33,10 @@ function updateSubject(){
   document.documentElement.dataset.subject=subject;
   document.title='Тесты — '+subjects[subject].name;
   $('meta[name="theme-color"]').content=subjects[subject].theme;
+  const aiUrl = new URL(document.baseURI);
+  aiUrl.searchParams.set('mode', 'ai');
+  aiUrl.hash = '';
+  $('.ai-link').href = aiUrl.href;
 }
 
 if(session&&(!Array.isArray(session.questions)||!Array.isArray(session.answers)))session=null;
@@ -208,4 +212,33 @@ async function init(){
     console.error('Question bank:',error);
   }
 }
-init();
+async function initAi() {
+  const homeUrl = new URL(document.baseURI);
+  homeUrl.searchParams.delete('mode');
+  homeUrl.hash = '';
+  const brand = $('.brand');
+  brand.href = homeUrl.href;
+  brand.onclick = null;
+  setView('quiz');
+  document.documentElement.dataset.subject = 'ai';
+  document.title = 'Введение в ИИ — Сессия';
+  $('meta[name="theme-color"]').content = '#161415';
+  main.innerHTML = '<p class="muted" role="status">Загружаем билеты…</p>';
+
+  try {
+    const { mountTrainer } = await import('./ai/trainer.js?v=ai-integrated-1');
+    main.replaceChildren($('#ai-trainer').content.cloneNode(true));
+    $('#ai-home').href = homeUrl.href;
+    mountTrainer(main);
+  } catch (error) {
+    main.innerHTML = '<div class="quiz-head"><a id="ai-home" class="quiet" href="./">На главную</a></div><p role="alert">Не удалось загрузить билеты.</p>';
+    $('#ai-home').href = homeUrl.href;
+    console.error('AI trainer:', error);
+  }
+}
+
+if (new URL(document.baseURI).searchParams.get('mode') === 'ai') {
+  initAi();
+} else {
+  init();
+}
