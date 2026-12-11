@@ -2,6 +2,9 @@ import { aiAnswers, aiTickets } from './ticket-data.js';
 
 export function mountTrainer(root) {
   const byId = (name) => root.querySelector(`#ai-${name}`);
+  const ticketPicker = byId('ticket-picker');
+  const ticketToggle = byId('ticket-toggle');
+  const ticketNumber = byId('ticket-number');
   const ticketGrid = byId('ticket-grid');
   const questionHeading = byId('question');
   const positionLabel = byId('position');
@@ -19,8 +22,6 @@ export function mountTrainer(root) {
   const nextButton = byId('next');
   const reviewButton = byId('review-next');
   const announcement = byId('announcement');
-  const navigator = byId('navigator');
-  const mapToggle = byId('map-toggle');
 
   const storageKey = 'bqtests.ai-trainer.v1';
   const answerPositions = new Map();
@@ -134,7 +135,8 @@ export function mountTrainer(root) {
 
     setKeywordsVisible(false);
     setAnswerVisible(false);
-    positionLabel.textContent = `Билет ${ticket.number} · Вопрос ${questionIndex + 1} из ${ticket.questions.length}`;
+    ticketNumber.textContent = `Билет ${ticket.number}`;
+    positionLabel.textContent = `Вопрос ${questionIndex + 1} из ${ticket.questions.length}`;
     questionHeading.textContent = question.title;
     answerText.textContent = answer.text;
     sourceLink.hidden = question.answerId !== '16.2';
@@ -157,12 +159,14 @@ export function mountTrainer(root) {
   }
 
   function selectQuestion(nextTicketIndex, nextQuestionIndex, notice = '') {
+    ticketPicker.open = false;
     ticketIndex = nextTicketIndex;
     questionIndex = nextQuestionIndex;
     renderQuestion();
     saveSession();
     questionHeading.focus();
-    announcement.textContent = [notice, positionLabel.textContent].filter(Boolean).join(' ');
+    const position = `${ticketNumber.textContent} · ${positionLabel.textContent}`;
+    announcement.textContent = [notice, position].filter(Boolean).join(' ');
   }
 
   function move(direction) {
@@ -214,11 +218,15 @@ export function mountTrainer(root) {
   ));
   ticketGrid.replaceChildren(...ticketButtons);
 
-  mapToggle.addEventListener('click', () => {
-    const open = navigator.dataset.open === 'false';
-    navigator.dataset.open = String(open);
-    mapToggle.setAttribute('aria-expanded', String(open));
-    mapToggle.textContent = open ? 'Скрыть билеты' : 'Открыть билеты';
+  document.addEventListener('click', (event) => {
+    if (ticketPicker.open && !ticketPicker.contains(event.target)) ticketPicker.open = false;
+  }, { capture: true });
+  document.addEventListener('keydown', (event) => {
+    if (ticketPicker.open && event.key === 'Escape') {
+      event.preventDefault();
+      ticketPicker.open = false;
+      ticketToggle.focus();
+    }
   });
 
   byId('random').addEventListener('click', pickAnotherTicket);

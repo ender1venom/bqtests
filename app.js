@@ -222,17 +222,15 @@ async function initAi() {
   setView('quiz');
   document.documentElement.dataset.subject = 'ai';
   document.title = 'Введение в ИИ — Сессия';
-  $('meta[name="theme-color"]').content = '#161415';
+  $('meta[name="theme-color"]').content = '#17151a';
   main.innerHTML = '<p class="muted" role="status">Загружаем билеты…</p>';
 
   try {
-    const { mountTrainer } = await import('./ai/trainer.js?v=ai-integrated-1');
+    const { mountTrainer } = await import('./ai/trainer.js?v=ai-ticket-picker-1');
     main.replaceChildren($('#ai-trainer').content.cloneNode(true));
-    $('#ai-home').href = homeUrl.href;
     mountTrainer(main);
   } catch (error) {
-    main.innerHTML = '<div class="quiz-head"><a id="ai-home" class="quiet" href="./">На главную</a></div><p role="alert">Не удалось загрузить билеты.</p>';
-    $('#ai-home').href = homeUrl.href;
+    main.innerHTML = '<p role="alert">Не удалось загрузить билеты.</p>';
     console.error('AI trainer:', error);
   }
 }

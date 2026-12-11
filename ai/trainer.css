@@ -1,21 +1,53 @@
+:root[data-subject="ai"] body {
+  background:
+    radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--ai-raspberry) 7%, transparent), transparent 54%),
+    radial-gradient(ellipse at 94% 15%, color-mix(in srgb, var(--ai-orange) 5%, transparent), transparent 48%),
+    var(--bg);
+}
+
+:root[data-subject="ai"] .nav {
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+}
+
 :root[data-subject="ai"] .skip:not(:focus) {
   clip-path: inset(50%);
 }
 
-#ai-home {
-  display: inline-flex;
+.ai-stage {
+  max-width: 57rem;
+  margin-inline: auto;
+}
+
+.ai-course,
+.ai-question-meta {
+  display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 48px;
-  padding: 12px 20px 12px 0;
-  border: 1px solid transparent;
-  border-radius: var(--r-btn);
-  font-weight: 500;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.ai-course {
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.ai-course > span:first-child,
+.ai-progress-count b {
+  color: var(--ink);
+}
+
+.ai-progress-count b {
+  margin-inline-start: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .ai-progress {
   display: block;
   width: 100%;
+  margin-bottom: 18px;
   appearance: none;
   border: 0;
   color: var(--accent);
@@ -33,13 +65,137 @@
   background: var(--accent);
 }
 
-.ai-card .q-meta {
-  color: var(--muted);
+.ai-card {
+  background: color-mix(in srgb, var(--p-surface) 92%, transparent);
+  animation: none;
 }
 
+.ai-question-meta {
+  margin-bottom: 14px;
+}
+
+.ai-ticket-picker {
+  position: relative;
+}
+
+.ai-ticket-picker summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 12px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--r-btn);
+  background: color-mix(in srgb, var(--p-bg) 42%, transparent);
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ai-ticket-picker summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-ticket-picker summary::after {
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: translateY(-2px) rotate(45deg);
+  content: "";
+}
+
+.ai-ticket-picker[open] summary,
+.ai-ticket-picker summary:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  background: var(--selected);
+}
+
+.ai-ticket-picker[open] summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+
+.ai-ticket-picker summary:focus-visible,
 .ai-card h1:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 5px;
+  outline-offset: 4px;
+}
+
+.ai-ticket-menu {
+  position: absolute;
+  z-index: 2;
+  inset: calc(100% + 6px) auto auto 0;
+  width: min(18rem, calc(100vw - var(--gut) * 2 - 34px));
+  max-height: min(23rem, 58svh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: 12px;
+  background: var(--ai-menu-surface);
+  box-shadow: 0 12px 28px #0d0a10aa;
+}
+
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .ai-ticket-menu {
+    background: color-mix(in srgb, var(--ai-menu-surface) 84%, transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ai-ticket-menu {
+    background: var(--ai-menu-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+.ai-ticket-menu .nav-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+}
+
+.ai-ticket-menu .nav-grid button {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--p-bg) 42%, transparent);
+}
+
+.ai-ticket-menu .nav-grid button:hover {
+  border-color: var(--accent);
+}
+
+.ai-ticket-menu .nav-grid button.current {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--ai-raspberry) 22%, var(--p-surface));
+}
+
+.ai-ticket-button[data-status="remembered"] {
+  position: relative;
+}
+
+.ai-ticket-button[data-status="remembered"]::after {
+  position: absolute;
+  inset: auto 4px 4px auto;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ai-warm-ink);
+  content: "";
+}
+
+.ai-ticket-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.ai-ticket-actions button {
+  padding: 8px 10px;
+  font-size: 13px;
 }
 
 .ai-disclosures,
@@ -104,8 +260,7 @@
   margin-top: 18px;
 }
 
-.ai-card [hidden],
-.ai-navigator [hidden] {
+.ai-card [hidden] {
   display: none;
 }
 
@@ -114,33 +269,9 @@
   border-top: 1px solid var(--line);
 }
 
-.ai-navigator .nav-grid button.current {
-  border-color: var(--accent);
-  background: var(--selected);
-  color: var(--ink);
-}
-
-.ai-ticket-button[data-status="remembered"] {
-  position: relative;
-}
-
-.ai-ticket-button[data-status="remembered"]::after {
-  position: absolute;
-  inset: auto 4px 4px auto;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--ink);
-  content: "";
-}
-
-.ai-ticket-actions {
-  display: grid;
-  gap: 8px;
-}
-
 #ai-review-next {
-  border-color: color-mix(in srgb, var(--ai-orange) 52%, var(--line));
+  border-color: color-mix(in srgb, var(--ai-orange) 37%, var(--line));
+  color: var(--ai-warm-ink);
 }
 
 #ai-review-next:hover,
@@ -158,11 +289,6 @@
 }
 
 @media (max-width: 639px) {
-  #ai-home {
-    min-height: 44px;
-    padding: 8px 0;
-  }
-
   .ai-disclosures button,
   .ai-rating button {
     min-height: 44px;
@@ -176,13 +302,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-card,
-  :is(.ai-card, .ai-navigator) button {
-    animation: none;
+  .ai-card button {
     transition: none;
   }
 
-  :is(.ai-card, .ai-navigator) button:hover {
+  .ai-card button:hover {
     transform: none;
   }
 }

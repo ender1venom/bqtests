@@ -323,15 +323,17 @@ button.cat-change {background:transparent;border:0;padding:0;cursor:pointer;poin
 }
 
 :root[data-subject="ai"] {
-  --p-bg: #161415;
-  --p-surface: #211d1f;
-  --p-ink: #f1eded;
-  --p-muted: #bdb1b6;
-  --p-accent: var(--ai-raspberry);
+  --p-bg: #17151a;
+  --p-surface: #251f28;
+  --p-ink: #f4edf2;
+  --p-muted: #c2b3be;
+  --p-accent: color-mix(in srgb, var(--ai-raspberry) 58%, #f4c7d3);
   --p-accent-ink: #fff;
-  --p-action: color-mix(in srgb, var(--ai-raspberry) 78%, var(--p-surface));
+  --p-action: color-mix(in srgb, var(--ai-raspberry) 62%, #4d2c47);
   --p-action-ink: var(--p-accent-ink);
-  --action-hover: color-mix(in srgb, var(--ai-raspberry) 92%, var(--p-surface));
+  --action-hover: color-mix(in srgb, var(--ai-raspberry) 76%, #4d2c47);
+  --ai-warm-ink: color-mix(in srgb, var(--ai-orange) 25%, #f2dfd3);
+  --ai-menu-surface: color-mix(in srgb, var(--p-surface) 89%, #815061);
 }
 
 body[data-view="home"] .footer-inner {
