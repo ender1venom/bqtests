@@ -1,0 +1,334 @@
+@font-face {
+  font-family: Geist;
+  src: url('../assets/fonts/geist-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Geist;
+  src: url('../assets/fonts/geist-medium.ttf') format('truetype');
+  font-weight: 500 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #faf9f6;
+  --surface: #fffefa;
+  --ink: #212721;
+  --muted: #58625b;
+  --line: #dddeda;
+  --accent: #245f49;
+  --selection: #dcebe3;
+  --ui-font: Geist, system-ui, sans-serif;
+  --text-font: Georgia, 'Times New Roman', serif;
+  --toolbar-height: 74px;
+  --gutter: clamp(19px, 5vw, 56px);
+  font-family: var(--ui-font);
+  background: var(--paper);
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.lecture ::selection {
+  background: #c2ded0;
+  color: #19382d;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.lecture-toolbar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.lecture-jump {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(12px, 3vw, 26px);
+  min-height: var(--toolbar-height);
+  max-width: calc(720px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+#lecture-range {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+#lecture-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  min-width: 6ch;
+  white-space: nowrap;
+}
+
+.lecture {
+  max-width: calc(720px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding: clamp(38px, 7vw, 88px) var(--gutter) 100px;
+}
+
+.lecture-header h1 {
+  margin: 0 0 clamp(26px, 4vw, 50px);
+  font: 400 clamp(32px, 6vw, 60px)/1.08 var(--text-font);
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.lecture-header:has(h1:empty) {
+  display: none;
+}
+
+#lecture-status {
+  margin: 0 0 1em;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#lecture-status:empty {
+  margin: 0;
+}
+
+#lecture-body {
+  font: 400 clamp(18px, 2.5vw, 20px)/1.7 var(--text-font);
+  overflow-wrap: anywhere;
+}
+
+#lecture-body :is(p, ul, ol, blockquote, figure) {
+  margin-block: 0 1.1em;
+}
+
+#lecture-body :is(h2, h3, h4, h5, h6) {
+  margin: 1.5em 0 .55em;
+  font-weight: 500;
+  line-height: 1.23;
+  text-wrap: pretty;
+}
+
+#lecture-body h2 {
+  font-size: 1.45em;
+}
+
+#lecture-body h3 {
+  font-size: 1.18em;
+}
+
+#lecture-body > :first-child {
+  margin-top: 0;
+}
+
+#lecture-body :is(ol, ul) {
+  padding-inline-start: 1.4em;
+}
+
+#lecture-body li + li {
+  margin-top: .3em;
+}
+
+#lecture-body blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1em;
+  border-inline-start: 2px solid var(--line);
+}
+
+#lecture-body figure {
+  margin-inline: 0;
+}
+
+#lecture-body img {
+  max-width: 100%;
+  height: auto;
+}
+
+#lecture-body figcaption {
+  color: var(--muted);
+  font: 400 14px/1.5 var(--ui-font);
+}
+
+#lecture-body table {
+  width: 100%;
+  margin-bottom: 1.3em;
+  border-collapse: collapse;
+  font-size: .9em;
+}
+
+#lecture-body :is(td, th) {
+  padding: .5em;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.word {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.word {
+  border-radius: 2px;
+}
+
+.word:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .17em;
+}
+
+.word.is-active,
+.sentence.is-active {
+  background: var(--selection);
+  box-decoration-break: clone;
+}
+
+#translation {
+  position: fixed;
+  z-index: 3;
+  inset: auto var(--gutter) max(16px, env(safe-area-inset-bottom));
+  max-width: 550px;
+  max-height: min(44vh, 350px);
+  margin-inline: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 10px 48px #18291f21;
+}
+
+.translation-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+#translation-source {
+  flex: 1;
+  min-width: 0;
+  padding-top: 7px;
+  color: var(--muted);
+  font: 500 14px/1.45 var(--ui-font);
+  overflow-wrap: anywhere;
+}
+
+#translation-sentence,
+#translation-close {
+  display: grid;
+  flex: 0 0 40px;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: 400 24px/1 var(--ui-font);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#translation-sentence {
+  background: var(--selection);
+  color: var(--accent);
+}
+
+#translation-sentence:hover {
+  background: #c9e0d4;
+}
+
+.sentence-icon {
+  display: block;
+  width: 17px;
+  height: 12px;
+  border-block: 1.5px solid currentColor;
+  background: linear-gradient(currentColor, currentColor) left center / 65% 1.5px no-repeat;
+}
+
+#translation-close:hover {
+  background: var(--selection);
+  color: var(--accent);
+}
+
+#translation-text {
+  font: 400 16px/1.55 var(--ui-font);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --toolbar-height: 62px;
+  }
+
+}
+
+@media (max-width: 1399px) {
+  body:has(#translation:not([hidden])) .lecture {
+    padding-bottom: min(52vh, 410px);
+  }
+}
+
+@media (min-width: 1400px) {
+  #translation {
+    inset: calc(var(--toolbar-height) + 30px) 22px auto auto;
+    width: 295px;
+    max-height: calc(100vh - var(--toolbar-height) - 52px);
+  }
+}
+
+.lecture-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#lecture-body :is(li, td, th) > :last-child {
+  margin-bottom: 0;
+}
+
+#lecture-body pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  padding: 9px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}

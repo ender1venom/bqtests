@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Лекции по английскому</title>
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <div class="lecture-toolbar">
+    <div class="lecture-jump">
+      <label for="lecture-range">Лекция</label>
+      <input id="lecture-range" type="range" min="1" max="15" value="1" aria-describedby="lecture-count">
+      <output id="lecture-count" for="lecture-range">1 / 15</output>
+    </div>
+  </div>
+  <main class="lecture">
+    <header class="lecture-header">
+      <h1 id="lecture-title" lang="en"></h1>
+    </header>
+    <p id="lecture-status" role="status">Загрузка лекции…</p>
+    <article id="lecture-body" lang="en" aria-labelledby="lecture-title"></article>
+  </main>
+  <aside id="translation" aria-label="Перевод" hidden>
+    <div class="translation-header">
+      <strong id="translation-source" lang="en"></strong>
+      <button id="translation-sentence" type="button" aria-label="Перевести предложение" title="Перевести предложение" hidden>
+        <span class="sentence-icon" aria-hidden="true"></span>
+      </button>
+      <button id="translation-close" type="button" aria-label="Закрыть перевод">×</button>
+    </div>
+    <div id="translation-text" lang="ru" aria-live="polite" aria-atomic="true"></div>
+  </aside>
+</body>
+</html>
