@@ -147,12 +147,6 @@ body[data-view="quiz"] .subject-switch,.subject-switch[hidden]{display:none}
   --p-inv-action-ink: var(--p-inv-accent-ink);
 }
 
-[data-subject="variants"] .subject-switch button[aria-pressed="true"] {
-  background: var(--selected);
-  border-color: color-mix(in srgb, var(--accent) 43%, var(--line));
-  color: var(--accent);
-}
-
 .exam-setup .setup-label {
   color: var(--accent);
   font-weight: 500;
