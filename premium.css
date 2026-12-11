@@ -323,7 +323,15 @@ body[data-view="home"] .footer-inner {
   gap: 8px 16px;
 }
 
-.english-link {
+.footer-subjects {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.english-link,
+.ai-link {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -340,6 +348,22 @@ body[data-view="home"] .footer-inner {
   background: var(--hover);
 }
 
-body:not([data-view="home"]) .english-link {
+.ai-link {
+  border-color: #a54d60;
+  background: linear-gradient(112deg, #3a1b30, #402521);
+  color: #ffb4ca;
+}
+
+.ai-link:hover {
+  border-color: #ff986f;
+  background: linear-gradient(112deg, #51243c, #552d24);
+  color: #ffe7df;
+}
+
+.ai-link:focus-visible {
+  outline-color: #ffa8c4;
+}
+
+body:not([data-view="home"]) .footer-subjects {
   display: none;
 }

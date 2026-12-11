@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru" data-subject="ai">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#190f15">
+  <meta name="description" content="Тренажёр по 23 экзаменационным билетам. Отвечай вслух, сверяйся с опорными словами и отмечай, что уже запомнил.">
+  <title>Введение в ИИ — Сессия</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="preload" href="../assets/fonts/geist-regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="../style.css?v=quiz-feedback-1">
+  <link rel="stylesheet" href="../premium.css?v=ai-trainer-1">
+  <link rel="stylesheet" href="./trainer.css?v=1">
+  <script type="module" src="./trainer.js?v=1"></script>
+</head>
+<body data-view="ai">
+  <header class="nav ai-header">
+    <div class="wrap nav-inner">
+      <a class="skip" href="#main">К содержимому</a>
+      <span class="brand">Сессия</span>
+      <a class="ai-home-link" href="../"><span aria-hidden="true">←</span> К предметам</a>
+    </div>
+  </header>
+  <main id="main" class="ai-main" tabindex="-1">
+    <div class="ai-intro">
+      <h1>Введение в ИИ</h1>
+      <p>Вспомни ответ вслух, затем проверь себя.</p>
+    </div>
+    <noscript><p class="notice">Для тренажёра нужно включить JavaScript.</p></noscript>
+    <div class="ai-layout">
+      <section class="question-card ai-card" aria-labelledby="ai-question">
+        <div class="ai-card-top">
+          <p id="ai-position" class="q-meta">Билет 1 · Вопрос 1 из 3</p>
+          <div id="ai-question-tabs" class="ai-question-tabs" role="group" aria-label="Вопросы билета"></div>
+        </div>
+        <h2 id="ai-question" tabindex="-1"></h2>
+        <div class="ai-disclosures">
+          <button id="ai-show-answer" class="primary ai-reveal" type="button" aria-controls="ai-answer" aria-expanded="false">Показать ответ</button>
+          <button id="ai-show-keywords" class="secondary" type="button" aria-controls="ai-keywords" aria-expanded="false">Опорные слова</button>
+        </div>
+        <section id="ai-keywords" class="ai-keywords" aria-labelledby="ai-keywords-label" hidden>
+          <h3 id="ai-keywords-label">Опорные слова</h3>
+          <ul id="ai-keyword-list"></ul>
+        </section>
+        <section id="ai-answer" class="ai-answer" aria-labelledby="ai-answer-label" hidden>
+          <h3 id="ai-answer-label">Ответ</h3>
+          <p id="ai-answer-text"></p>
+          <a id="ai-source" href="https://adilet.zan.kz/rus/docs/Z2500000230" hidden>Текст закона в ИПС «Әділет»</a>
+        </section>
+        <div id="ai-rating" class="ai-rating" role="group" aria-label="Самооценка ответа" hidden>
+          <span>Как вспомнил?</span>
+          <div class="ai-rate-buttons">
+            <button id="ai-repeat" class="secondary ai-review" type="button">На повторение</button>
+            <button id="ai-remember" class="primary ai-master" type="button">Запомнил</button>
+          </div>
+        </div>
+        <div class="ai-step-navigation" role="group" aria-label="Переход между вопросами">
+          <button id="ai-back" class="quiet" type="button"><span aria-hidden="true">←</span> Назад</button>
+          <button id="ai-next" class="quiet" type="button">Дальше <span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+      <aside class="navigator ai-navigator" aria-labelledby="ai-tickets-label">
+        <h2 id="ai-tickets-label">Билеты</h2>
+        <div class="ai-progress">
+          <label for="ai-progress-bar">Запомнил</label>
+          <strong id="ai-progress">0 из 45</strong>
+          <progress id="ai-progress-bar" value="0" max="45"></progress>
+        </div>
+        <div id="ai-ticket-grid" class="ai-ticket-grid" role="group" aria-label="Выбор билета"></div>
+        <button id="ai-random" class="secondary ai-random" type="button">Случайный билет <span aria-hidden="true">↗</span></button>
+        <button id="ai-review-next" class="secondary ai-review-next" type="button" hidden>Повторить сложное</button>
+      </aside>
+    </div>
+    <div id="ai-announcement" class="ai-visually-hidden" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
