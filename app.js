@@ -1,4 +1,4 @@
-const {sample,prepare,parse,rtfToText}=QuizCore;
+const {sample,shuffle,prepare,parse,rtfToText}=QuizCore;
 const $=s=>document.querySelector(s),main=$('#main');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
@@ -46,16 +46,28 @@ function setView(view){
   $('.subject-switch').hidden=view==='quiz';
   document.querySelectorAll('[data-subject-choice]').forEach(button=>{button.disabled=view==='quiz'});
 }
-const catNames = ['databases', 'analysis', 'ginger', 'exam'];
-function randomCat(previous) {
-  const choices = catNames.filter(name => name !== previous);
-  return choices[Math.floor(Math.random() * choices.length)];
-}
-let cat = randomCat();
+const catNames = [
+  'databases', 'analysis', 'flower', 'santa-loaf', 'santa', 'pancake', 'owl',
+  'orange-guitar', 'kitten-guitar', 'orbit', 'tiny-knife', 'office', 'gamer',
+  'cowboy', 'standing', 'tongue',
+];
+let featuredCat;
 
-function catPicture(cat) {
-  if (cat === 'ginger') return '<span class="ginger-cat" aria-hidden="true">🐈</span>';
-  return `<img class="subject-cat" src="assets/cats/${cat}-768.webp" srcset="assets/cats/${cat}-384.webp 384w, assets/cats/${cat}-768.webp 768w" sizes="(max-width:767px) 210px, 550px" alt="">`;
+function catPictures() {
+  const cats = shuffle(catNames);
+  if (cats[0] === featuredCat) [cats[0], cats[1]] = [cats[1], cats[0]];
+  featuredCat = cats[0];
+
+  const jitter = (range) => Math.round((Math.random() * 2 - 1) * range);
+  return ['main', 'upper', 'lower'].map((slot, index) => {
+    const path = `assets/cats/${cats[index]}`;
+    const sizes = slot === 'main'
+      ? '(max-width: 767px) 49vw, (max-width: 1200px) 26vw, 320px'
+      : '(max-width: 767px) 23vw, (max-width: 1200px) 12vw, 146px';
+    return `<img class="cat-sticker cat-sticker--${slot}" src="${path}-384.webp"
+      srcset="${path}-384.webp 384w, ${path}-768.webp 768w" sizes="${sizes}" alt="" draggable="false"
+      style="--cat-dx:${jitter(2)}%;--cat-dy:${jitter(2)}%;--cat-angle:${jitter(8)}deg">`;
+  }).join('');
 }
 function rankingKey() { return 'practice-ranking-' + subject; }
 function historyRows() {
@@ -112,7 +124,7 @@ function home(){
   const savedVariant=variantLabel(session?.variant);
   const canResume=session&&!session.finished;
   main.innerHTML=`<section class="hero hero--split session-screen" data-enter><div class="wrap"><div class="hero-text home-layout">
-    <button class="cat-stage cat-change" aria-label="Показать другого кота" title="Показать другого кота">${catPicture(cat)}</button>
+    <button class="cat-stage cat-change" type="button" aria-label="Показать других котов" title="Показать других котов">${catPictures()}</button>
     <div class="setup app-frame${isVariants?' exam-setup':''}" data-visual>
       <div class="setup-intro"><span class="setup-label">${isVariants?'40 вопросов':subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div>
       <h1>${isVariants?'Варианты по Python':'Новая сессия'}</h1>
@@ -137,8 +149,7 @@ function home(){
   if(canResume)$('#resume').onclick=quiz;
   const catButton=$('.cat-change');
   catButton.onclick=()=>{
-    cat=randomCat(cat);
-    catButton.innerHTML=catPicture(cat);
+    catButton.innerHTML=catPictures();
   };
 if ($('#last-result')) $('#last-result').onclick = results;
 window.mountHomeMotion?.();
