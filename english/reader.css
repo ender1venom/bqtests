@@ -157,6 +157,10 @@ body {
   text-align: center;
 }
 
+#lecture-number:focus-visible {
+  outline-offset: 0;
+}
+
 @media (max-width: 470px) {
   .lecture-jump {
     grid-template-areas: "brand pages" "range range";
