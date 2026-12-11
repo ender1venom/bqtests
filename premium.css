@@ -316,3 +316,30 @@ button.cat-change {background:transparent;border:0;padding:0;cursor:pointer;poin
     font-size: 24px;
   }
 }
+
+body[data-view="home"] .footer-inner {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.english-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.english-link:hover {
+  border-color: var(--accent);
+  background: var(--hover);
+}
+
+body:not([data-view="home"]) .english-link {
+  display: none;
+}
