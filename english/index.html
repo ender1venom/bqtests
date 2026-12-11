@@ -6,21 +6,24 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#faf9f6">
   <title>Лекции по английскому</title>
-  <link rel="stylesheet" href="reader.css?v=lecture-nav-2">
+  <link rel="stylesheet" href="../site-header.css?v=1">
+  <link rel="stylesheet" href="reader.css?v=shared-header-1">
   <script defer src="reader.js?v=lecture-nav-1"></script>
 </head>
 <body>
   <header class="lecture-toolbar">
-    <div class="lecture-jump">
+    <div class="lecture-jump site-header-inner">
       <a class="brand lecture-brand" href="../" aria-label="Сессия — на главную">Сессия</a>
-      <input id="lecture-range" type="range" min="1" max="15" value="1" aria-label="Выбор лекции" disabled>
-      <div class="lecture-pages" role="group" aria-label="Переход между лекциями">
-        <button id="lecture-prev" type="button" aria-label="Предыдущая лекция" disabled>&lt;</button>
-        <form id="lecture-jump-form">
-          <input id="lecture-number" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" value="1" aria-label="Номер лекции" aria-describedby="lecture-count" disabled>
-          <span id="lecture-count">/15</span>
-        </form>
-        <button id="lecture-next" type="button" aria-label="Следующая лекция" disabled>&gt;</button>
+      <div class="lecture-controls">
+        <input id="lecture-range" type="range" min="1" max="15" value="1" aria-label="Выбор лекции" disabled>
+        <div class="lecture-pages" role="group" aria-label="Переход между лекциями">
+          <button id="lecture-prev" type="button" aria-label="Предыдущая лекция" disabled>&lt;</button>
+          <form id="lecture-jump-form">
+            <input id="lecture-number" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" value="1" aria-label="Номер лекции" aria-describedby="lecture-count" disabled>
+            <span id="lecture-count">/15</span>
+          </form>
+          <button id="lecture-next" type="button" aria-label="Следующая лекция" disabled>&gt;</button>
+        </div>
       </div>
     </div>
   </header>

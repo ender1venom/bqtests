@@ -23,7 +23,6 @@
   --translation: #e5eee3;
   --ui-font: Geist, system-ui, sans-serif;
   --text-font: Georgia, 'Times New Roman', serif;
-  --toolbar-height: 74px;
   --gutter: clamp(19px, 5vw, 56px);
   font-family: var(--ui-font);
   background: var(--paper);
@@ -62,36 +61,24 @@ body {
 
 .lecture-jump {
   display: grid;
-  grid-template-areas: "brand range pages";
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(12px, 3vw, 26px);
-  min-height: var(--toolbar-height);
-  max-width: calc(720px + var(--gutter) * 2);
-  margin-inline: auto;
-  padding-inline: var(--gutter);
+  gap: 24px;
+  min-height: var(--site-header-row);
+}
+
+.lecture-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-self: end;
+  gap: clamp(8px, 2vw, 20px);
+  width: min(100%, 620px);
   font-size: 14px;
   font-weight: 500;
 }
 
-.lecture-brand {
-  grid-area: brand;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-size: 28px;
-  letter-spacing: -.05em;
-  line-height: 1.1;
-  text-decoration: none;
-}
-
-.lecture-brand:hover {
-  color: var(--accent);
-}
-
 #lecture-range {
-  grid-area: range;
   display: block;
   width: 100%;
   height: 44px;
@@ -107,8 +94,6 @@ body {
 }
 
 .lecture-pages {
-  grid-area: pages;
-  justify-self: end;
   gap: 2px;
 }
 
@@ -161,20 +146,16 @@ body {
   outline-offset: 0;
 }
 
-@media (max-width: 470px) {
+@media (max-width: 767px) {
   .lecture-jump {
-    grid-template-areas: "brand pages" "range range";
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0 8px;
-    padding-block: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--site-header-row) auto;
+    gap: 0;
   }
 
-  .lecture-brand {
-    font-size: 26px;
-  }
-
-  #lecture-range {
-    height: 38px;
+  .lecture-controls {
+    justify-self: center;
+    padding-bottom: 8px;
   }
 }
 
@@ -341,12 +322,6 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@media (max-width: 720px) {
-  :root {
-    --toolbar-height: 62px;
-  }
 }
 
 .lecture-table {
