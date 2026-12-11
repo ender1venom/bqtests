@@ -1,5 +1,9 @@
 const slider = document.querySelector('#lecture-range');
+const jumpForm = document.querySelector('#lecture-jump-form');
+const lectureNumber = document.querySelector('#lecture-number');
 const count = document.querySelector('#lecture-count');
+const previousLecture = document.querySelector('#lecture-prev');
+const nextLecture = document.querySelector('#lecture-next');
 const title = document.querySelector('#lecture-title');
 const body = document.querySelector('#lecture-body');
 const status = document.querySelector('#lecture-status');
@@ -16,6 +20,7 @@ const targetSelector = '.sentence-original:not([hidden]) .word, .sentence-transl
 
 let dictionary;
 let lectures;
+let activeIndex;
 let focusedTarget;
 let actionWord;
 let selectionTimer;
@@ -253,9 +258,13 @@ function renderLecture(index, {updateUrl = true, scroll = true} = {}) {
   appendBlocks(content, lecture.blocks);
   body.replaceChildren(content);
   setFocusedTarget(reader.querySelector(targetSelector));
+  activeIndex = index;
   slider.value = index;
   slider.setAttribute('aria-valuetext', `${index} из ${lectures.length}`);
-  count.value = `${index} / ${lectures.length}`;
+  lectureNumber.value = index;
+  count.textContent = `/${lectures.length}`;
+  previousLecture.disabled = index === 1;
+  nextLecture.disabled = index === lectures.length;
   document.title = `${lecture.title.map(([text]) => text).join('').trim()} · Лекции по английскому`;
   if (updateUrl) {
     const url = new URL(location.href);
@@ -268,6 +277,20 @@ function renderLecture(index, {updateUrl = true, scroll = true} = {}) {
 function indexFromHash() {
   const index = Number(location.hash.match(/^#lecture-(\d+)$/)?.[1]);
   return index >= 1 && index <= lectures.length ? index : 1;
+}
+
+function goToLecture(index, options) {
+  if (!activeIndex) return;
+  if (index !== activeIndex && index >= 1 && index <= lectures.length) {
+    renderLecture(index, options);
+  } else {
+    lectureNumber.value = activeIndex;
+  }
+}
+
+function commitLectureNumber() {
+  const value = lectureNumber.value.trim();
+  goToLecture(/^\d+$/.test(value) ? Number(value) : NaN);
 }
 
 function activateTarget(target) {
@@ -321,15 +344,29 @@ sentenceAction.addEventListener('click', () => {
 });
 
 slider.addEventListener('input', () => {
-  if (lectures) renderLecture(Number(slider.value));
+  goToLecture(Number(slider.value));
 });
 
+jumpForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  commitLectureNumber();
+});
+lectureNumber.addEventListener('blur', commitLectureNumber);
+lectureNumber.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && activeIndex) {
+    event.preventDefault();
+    lectureNumber.value = activeIndex;
+  }
+});
+previousLecture.addEventListener('click', () => goToLecture(activeIndex - 1));
+nextLecture.addEventListener('click', () => goToLecture(activeIndex + 1));
+
 window.addEventListener('hashchange', () => {
-  if (lectures) renderLecture(indexFromHash(), {updateUrl: false});
+  if (activeIndex) goToLecture(indexFromHash(), {updateUrl: false});
 });
 
 async function loadLectures() {
-  slider.disabled = true;
+  for (const control of [slider, lectureNumber, previousLecture, nextLecture]) control.disabled = true;
   try {
     const response = await fetch('data/lectures.json');
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -342,6 +379,7 @@ async function loadLectures() {
     renderLecture(indexFromHash(), {updateUrl: false, scroll: false});
     status.textContent = '';
     slider.disabled = false;
+    lectureNumber.disabled = false;
   } catch (error) {
     status.textContent = 'Не удалось загрузить лекции.';
     const retry = makeElement('button', 'Повторить');

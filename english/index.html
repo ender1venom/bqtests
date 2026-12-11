@@ -6,17 +6,24 @@
   <meta name="robots" content="noindex, nofollow, noarchive">
   <meta name="theme-color" content="#faf9f6">
   <title>Лекции по английскому</title>
-  <link rel="stylesheet" href="reader.css?v=inline-1">
-  <script defer src="reader.js?v=inline-1"></script>
+  <link rel="stylesheet" href="reader.css?v=lecture-nav-1">
+  <script defer src="reader.js?v=lecture-nav-1"></script>
 </head>
 <body>
-  <div class="lecture-toolbar">
+  <header class="lecture-toolbar">
     <div class="lecture-jump">
-      <label for="lecture-range">Лекция</label>
-      <input id="lecture-range" type="range" min="1" max="15" value="1" aria-describedby="lecture-count">
-      <output id="lecture-count" for="lecture-range">1 / 15</output>
+      <a class="brand lecture-brand" href="../" aria-label="Сессия — на главную">Сессия</a>
+      <input id="lecture-range" type="range" min="1" max="15" value="1" aria-label="Выбор лекции" disabled>
+      <div class="lecture-pages" role="group" aria-label="Переход между лекциями">
+        <button id="lecture-prev" type="button" aria-label="Предыдущая лекция" disabled>&lt;</button>
+        <form id="lecture-jump-form">
+          <input id="lecture-number" type="text" inputmode="numeric" enterkeyhint="go" autocomplete="off" value="1" aria-label="Номер лекции" aria-describedby="lecture-count" disabled>
+          <span id="lecture-count">/15</span>
+        </form>
+        <button id="lecture-next" type="button" aria-label="Следующая лекция" disabled>&gt;</button>
+      </div>
     </div>
-  </div>
+  </header>
   <main class="lecture">
     <header class="lecture-header">
       <h1 id="lecture-title" lang="en"></h1>
