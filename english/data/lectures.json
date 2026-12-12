@@ -27,7 +27,7 @@
     "aadhaar": "Аадхаар",
     "abbreviation": "сокращение, аббревиатура",
     "ability": "Способность",
-    "able": "способ",
+    "able": "способный",
     "about": "о, примерно",
     "above": "выше, над",
     "abstract": "Абстракцион",
@@ -73,7 +73,7 @@
     "advantage": "преимущество",
     "advantages": "Преимущества",
     "advice": "советы",
-    "affect": "аффикт",
+    "affect": "влиять на",
     "affinity": "Аффинность",
     "after": "после",
     "against": "против",
@@ -370,7 +370,7 @@
     "character": "символ, знак",
     "characteristic": "Характеристика",
     "characteristics": "характеристики",
-    "characters": "Персонажи",
+    "characters": "символы",
     "charge": "Страх",
     "charles": "Шарльс",
     "chatting": "Чатинг",
@@ -899,7 +899,7 @@
     "failover": "отказоустойчивый",
     "failures": "Неудаки",
     "fall": "падение",
-    "false": "ложное",
+    "false": "неверно, ложь",
     "famous": "Знаменитый",
     "faqs": "факи",
     "far": "Далеко",
@@ -1098,7 +1098,7 @@
     "here": "Здесь",
     "heterogeneity": "гетерогенность",
     "heuristic": "йористика",
-    "hexadecimal": "гексадемиальный",
+    "hexadecimal": "шестнадцатеричный",
     "high": "высокий",
     "high-class": "высокого класса",
     "high-end": "высококлассный",
@@ -1382,7 +1382,7 @@
     "linkedin": "Связь",
     "links": "ссылки",
     "linux": "линукс",
-    "lisp": "Лисп (семейство языков программирования)",
+    "lisp": "LISP (семейство языков программирования)",
     "list": "список",
     "listen": "Послушать",
     "listening": "Слушание",
@@ -1614,7 +1614,7 @@
     "no": "нет, никакой",
     "non-pc": "не-пк",
     "non-virtualization": "Невиртуализация",
-    "non-volatile": "Неволатильный",
+    "non-volatile": "энергонезависимый",
     "none": "ни один",
     "normally": "нормально",
     "norton": "Нортон",
@@ -1634,7 +1634,7 @@
     "number": "номер",
     "numbering": "номерация",
     "numbers": "числа",
-    "numeric": "числовая",
+    "numeric": "числовой",
     "numerical": "Числие",
     "numerous": "Много",
     "o": "o",
@@ -2461,7 +2461,7 @@
     "tremendous": "огромный",
     "trigger": "триггер",
     "trojan": "Троян",
-    "true": "Истинный",
+    "true": "верно, истина",
     "trustworthy": "Доверие",
     "try": "попробовать",
     "tube": "трубка",
@@ -2566,7 +2566,7 @@
     "vms": "Вмс",
     "vocabulary": "словарь, лексика",
     "voice": "Голос",
-    "volatile": "изменчивость",
+    "volatile": "энергозависимый (о памяти)",
     "von": "фон",
     "w1": "В1",
     "w2": "w2",
@@ -4099,7 +4099,7 @@
             ],
             [
               "Keyboard, Mouse, Light Pen, JoyStick, Scanners, Microphone etc are some examples of input unit devices. ",
-              "Клавиатура, мышь, легкая ручка, JoyStick, сканеры, микрофон и т. Д. Являются некоторыми примерами устройств ввода."
+              "К устройствам ввода относятся клавиатура, мышь, световое перо, джойстик, сканер, микрофон и другие устройства."
             ],
             [
               "The devices that can send data directly to the CPU or which does not need to encode it before sending to CPU are considered Direct Entry Input Devices such as scanners. ",
@@ -4936,7 +4936,7 @@
             ],
             [
               "These memories are not as fast as registers. ",
-              "Эти воспоминания не так быстры, как регистры."
+              "Эта память работает медленнее регистров."
             ],
             [
               "The data and instruction required to be processed resides in the main memory. ",
@@ -4972,7 +4972,7 @@
                 "text": [
                   [
                     "These are semiconductor memories.",
-                    "Это полупроводниковые воспоминания."
+                    "Это полупроводниковая память."
                   ]
                 ]
               }
@@ -4994,7 +4994,7 @@
                 "text": [
                   [
                     "Usually volatile memory.",
-                    "Обычно это летучесть."
+                    "Обычно это энергозависимая память."
                   ]
                 ]
               }
@@ -5027,7 +5027,7 @@
                 "text": [
                   [
                     "Faster than secondary memories.",
-                    "Быстрее, чем вторичные воспоминания."
+                    "Она работает быстрее вторичной памяти."
                   ]
                 ]
               }
@@ -5059,7 +5059,7 @@
           "text": [
             [
               "This type of memory is also known as external memory or non-volatile. ",
-              "Этот тип памяти также известен как внешняя память или нелетучая."
+              "Этот тип памяти также называют внешней или энергонезависимой памятью."
             ],
             [
               "It is slower than the main memory. ",
@@ -5071,11 +5071,11 @@
             ],
             [
               "CPU directly does not access these memories, instead they are accessed via input-output routines. ",
-              "CPU напрямую не имеет доступа к этим воспоминаниям, вместо этого к ним можно получить доступ через процедуры ввода-вывода."
+              "Процессор обращается к этим устройствам памяти через процедуры ввода-вывода."
             ],
             [
               "The contents of secondary memories are first transferred to the main memory, and then the CPU can access it. ",
-              "Содержимое вторичных воспоминаний сначала переносят в основную память, а затем процессор может получить к ней доступ."
+              "Данные из вторичной памяти сначала переносятся в основную, где процессор получает к ним доступ."
             ],
             [
               "For example, disk, CD-ROM, DVD, etc.",
@@ -5107,7 +5107,7 @@
                 "text": [
                   [
                     "These are magnetic and optical memories.",
-                    "Это магнитные и оптические воспоминания."
+                    "Это магнитные и оптические носители данных."
                   ]
                 ]
               }
@@ -5129,7 +5129,7 @@
                 "text": [
                   [
                     "It is a non-volatile memory.",
-                    "Это неволатильная память."
+                    "Это энергонезависимая память."
                   ]
                 ]
               }
@@ -5173,7 +5173,7 @@
                 "text": [
                   [
                     "Slower than primary memories.",
-                    "Медленнее, чем первичные воспоминания."
+                    "Она работает медленнее основной памяти."
                   ]
                 ]
               }
@@ -6131,7 +6131,7 @@
             ],
             [
               "These memories are not as fast as registers. ",
-              "Эти воспоминания не так быстры, как регистры."
+              "Эта память работает медленнее регистров."
             ],
             [
               "The data and instruction required to be processed resides in the main memory. ",
@@ -6167,7 +6167,7 @@
                 "text": [
                   [
                     "These are semiconductor memories.",
-                    "Это полупроводниковые воспоминания."
+                    "Это полупроводниковая память."
                   ]
                 ]
               }
@@ -6189,7 +6189,7 @@
                 "text": [
                   [
                     "Usually volatile memory.",
-                    "Обычно это летучесть."
+                    "Обычно это энергозависимая память."
                   ]
                 ]
               }
@@ -6222,7 +6222,7 @@
                 "text": [
                   [
                     "Faster than secondary memories.",
-                    "Быстрее, чем вторичные воспоминания."
+                    "Она работает быстрее вторичной памяти."
                   ]
                 ]
               }
@@ -6254,7 +6254,7 @@
           "text": [
             [
               "This type of memory is also known as external memory or non-volatile. ",
-              "Этот тип памяти также известен как внешняя память или нелетучая."
+              "Этот тип памяти также называют внешней или энергонезависимой памятью."
             ],
             [
               "It is slower than the main memory. ",
@@ -6266,11 +6266,11 @@
             ],
             [
               "CPU directly does not access these memories, instead they are accessed via input-output routines. ",
-              "CPU напрямую не имеет доступа к этим воспоминаниям, вместо этого к ним можно получить доступ через процедуры ввода-вывода."
+              "Процессор обращается к этим устройствам памяти через процедуры ввода-вывода."
             ],
             [
               "The contents of secondary memories are first transferred to the main memory, and then the CPU can access it. ",
-              "Содержимое вторичных воспоминаний сначала переносят в основную память, а затем процессор может получить к ней доступ."
+              "Данные из вторичной памяти сначала переносятся в основную, где процессор получает к ним доступ."
             ],
             [
               "For example, disk, CD-ROM, DVD, etc.",
@@ -6302,7 +6302,7 @@
                 "text": [
                   [
                     "These are magnetic and optical memories.",
-                    "Это магнитные и оптические воспоминания."
+                    "Это магнитные и оптические носители данных."
                   ]
                 ]
               }
@@ -6324,7 +6324,7 @@
                 "text": [
                   [
                     "It is a non-volatile memory.",
-                    "Это неволатильная память."
+                    "Это энергонезависимая память."
                   ]
                 ]
               }
@@ -6368,7 +6368,7 @@
                 "text": [
                   [
                     "Slower than primary memories.",
-                    "Медленнее, чем первичные воспоминания."
+                    "Она работает медленнее основной памяти."
                   ]
                 ]
               }
@@ -7932,7 +7932,7 @@
           "text": [
             [
               "Light Pen",
-              "Светлая ручка"
+              "Световое перо"
             ]
           ]
         },
@@ -7941,15 +7941,15 @@
           "text": [
             [
               "Light pen is a pointing device similar to a pen. ",
-              "Легкая ручка - это указательное устройство, похожее на ручку."
+              "Световое перо — указательное устройство в форме ручки."
             ],
             [
               "It is used to select a displayed menu item or draw pictures on the monitor screen. ",
-              "Он используется для выбора отображаемого пункта меню или рисования изображений на экране монитора."
+              "Им выбирают пункты меню и рисуют на экране монитора."
             ],
             [
               "It consists of a photocell and an optical system placed in a small tube.",
-              "Он состоит из фотоэлемента и оптической системы, размещенной в небольшой трубке."
+              "Оно состоит из фотоэлемента и оптической системы в небольшой трубке."
             ]
           ]
         },
@@ -7963,7 +7963,7 @@
           "text": [
             [
               "When the tip of a light pen is moved over the monitor screen and the pen button is pressed, its photocell sensing element detects the screen location and sends the corresponding signal to the CPU.",
-              "Когда наконечник световой ручки перемещается по экрану монитора и нажимается кнопка ручки, его элемент зондирования фотоэлемента определяет местоположение экрана и посылает соответствующий сигнал процессору."
+              "Когда пользователь перемещает наконечник светового пера по экрану и нажимает кнопку, фотоэлемент определяет положение пера и передаёт соответствующий сигнал процессору."
             ]
           ]
         },
@@ -9720,7 +9720,7 @@
             ],
             [
               "High-level programming language includes Python, Java, JavaScript, PHP, C#, C++, Objective C, Cobol, Perl, Pascal, LISP, FORTRAN, and Swift programming language.",
-              "Язык программирования высокого уровня включает Python, Java, JavaScript, PHP, C#, C++, Objective C, Cobol, Perl, Pascal, LSAS, FORTRAN и язык программирования Swift."
+              "К языкам программирования высокого уровня относятся Python, Java, JavaScript, PHP, C#, C++, Objective C, Cobol, Perl, Pascal, LISP, FORTRAN и Swift."
             ]
           ]
         },
@@ -11363,7 +11363,7 @@
             ],
             [
               "During execution/computation of programming, the value of a constant cannot be altered, it remains constant.",
-              "Во время выполнения/вычисления программирования значение постоянной не может быть изменено, оно остается постоянным."
+              "Во время выполнения программы значение константы не меняется."
             ]
           ]
         },
@@ -11390,7 +11390,7 @@
           "text": [
             [
               "Methods of Defining a Constant in Program",
-              "Методы определения постоянной в программе"
+              "Способы определения константы в программе"
             ]
           ]
         },
@@ -11430,7 +11430,7 @@
                 "text": [
                   [
                     "const int i = 10;      // i is a constant with value 10 which cannot be modified throughout the execution life cycle of a program.",
-                    "const int i = 10; // i - это константа со значением 10, которая не может быть изменена на протяжении всего жизненного цикла выполнения программы."
+                    "const int i = 10; // i — константа со значением 10, которое не меняется при выполнении программы."
                   ]
                 ]
               }
@@ -11441,7 +11441,7 @@
                 "text": [
                   [
                     "const float PI = 3.1415927;   //PI value defined as a constant",
-                    "const float PI = 3.1415927; //Цент PI, определяемый как константа"
+                    "const float PI = 3.1415927; // Значение PI задано как константа."
                   ]
                 ]
               }
@@ -11458,7 +11458,7 @@
                 "text": [
                   [
                     "Another method of defining a constant is by using the #define preprocessor directive.",
-                    "Другой метод определения константы заключается в использовании директивы #define preprocessor."
+                    "Другой способ задать константу — воспользоваться директивой препроцессора #define."
                   ]
                 ]
               }
@@ -11471,7 +11471,7 @@
           "text": [
             [
               "Syntax – #define identifiername value       //where identifiername = name given to constant",
-              "Syntax – значение идентификатора #define //где имя идентификатора = имя, данное постоянной"
+              "Синтаксис — #define identifiername value // identifiername обозначает имя константы"
             ]
           ]
         },
@@ -11505,7 +11505,7 @@
                 "text": [
                   [
                     "#define char ‘G’",
-                    "#define char 'G'"
+                    "#define char ‘G’"
                   ]
                 ]
               }
@@ -11540,11 +11540,11 @@
           "text": [
             [
               "Integer constants are sequences of integers with a fixed value. ",
-              "Ценые константы представляют собой последовательности целых чисел с фиксированным значением."
+              "Целочисленная константа — последовательность цифр, которая задаёт фиксированное целое число."
             ],
             [
               "They must not contain any decimal points or fractional numbers. ",
-              "Они не должны содержать никаких десятичестных точек или дробных чисел."
+              "В ней не должно быть десятичной точки или дробной части."
             ],
             [
               "Integer constants can either be positive or negative numbers. ",
@@ -11552,7 +11552,7 @@
             ],
             [
               "They include decimal system integers, octal system integers, hexadecimal system integers.",
-              "Они включают в себя десятичные целочисленные числа, октальные целочислительные числа, гексадимальные системные целые числа."
+              "Возможны десятичная, восьмеричная и шестнадцатеричная записи целых чисел."
             ]
           ]
         },
@@ -11570,7 +11570,7 @@
                   ],
                   [
                     "For Example – const int y = 123;",
-                    "Например – конст-инт-г = 123;"
+                    "Например — const int y = 123;"
                   ]
                 ]
               }
@@ -11581,7 +11581,7 @@
                 "text": [
                   [
                     "Octal integers – Set of digits ranging from 0 to 7 which start with the number ‘0’ in the beginning/at the prefix. ",
-                    "Octal целые числа – набор цифр в диапазоне от 0 до 7, которые начинаются с числа «0» в начале/в префиксе."
+                    "Восьмеричные целые числа записываются цифрами от 0 до 7 с префиксом 0."
                   ],
                   [
                     "For example – const int x = 032;",
@@ -11596,7 +11596,7 @@
                 "text": [
                   [
                     "Hexadecimal integers – Set of digits ranging from 0 to 9 and alphabets from A to F where A indicates number 10 and F indicates number 15. 0x is used at the prefix of the value. ",
-                    "Гексадемиальные целочисленные числа – набор цифр в диапазоне от 0 до 9 и алфавиты от А до F, где А указывает число 10 и F указывает на число 15. 0x используется в префиксе значения."
+                    "В записи шестнадцатеричных целых чисел используют цифры от 0 до 9 и буквы от A до F. A означает 10, F — 15. Перед числом ставят префикс 0x."
                   ],
                   [
                     "For example – const int z = 0x14;",
@@ -11660,7 +11660,7 @@
                 "text": [
                   [
                     "Variables of Built-in-Datatypes",
-                    "Переменные встроенных в данные"
+                    "Переменные встроенных типов данных"
                   ]
                 ]
               }
@@ -11682,7 +11682,7 @@
                 "text": [
                   [
                     "Assignment Statement",
-                    "Заявление о назначении"
+                    "Оператор присваивания"
                   ]
                 ]
               }
@@ -11705,11 +11705,11 @@
           "text": [
             [
               "Real Constants or Floating-point Constants. ",
-              "Реальные константы или константы с плавающими точками."
+              "Вещественные константы, или константы с плавающей точкой."
             ],
             [
               "They contain fractional numbers that can be written in 2 forms, Fractional form, and Exponential form.",
-              "Они содержат дробные числа, которые могут быть написаны в 2 формах, фракционную форму и экспоненциальную форму."
+              "Их можно записывать в виде десятичной дроби или в экспоненциальной форме."
             ]
           ]
         },
@@ -11722,7 +11722,7 @@
             ],
             [
               "140.9, 4578.218, 4.1 e 45 (i.e. 4.1 * 10^45), 5.0 e -2 (i.e. 5.0 * 10^-2)",
-              "140.9, 4578.218, 4.1 e 45 (т.е. 4.1 * 10^45), 5,0 е -2 (т.е. 5.0 * 10^-2)"
+              "140.9, 4578.218, 4.1 e 45 (т. е. 4.1 * 10^45), 5.0 e -2 (т. е. 5.0 * 10^-2)"
             ]
           ]
         },
@@ -11731,15 +11731,15 @@
           "text": [
             [
               "Character Constants. ",
-              "Персонаж Константы."
+              "Символьные константы."
             ],
             [
               "Any single character from the defined character set is called a character constant. ",
-              "Любой один символ из определенного набора символов называется константой символа."
+              "Символьная константа задаёт один символ из заданного набора символов."
             ],
             [
               "They include a single alphabet, single-digit, single symbol enclosed within single inverted commas.",
-              "Они включают в себя один алфавит, однозначный, одиночный символ, заложенный в единых перевернутых запятых."
+              "Это может быть буква, цифра или другой знак в одинарных кавычках."
             ]
           ]
         },
@@ -11752,7 +11752,7 @@
             ],
             [
               "‘A’, ‘p’, ‘4’, ‘$’, ‘=’",
-              "«A», «p», «4», «$», «=»"
+              "‘A’, ‘p’, ‘4’, ‘$’, ‘=’"
             ]
           ]
         },
@@ -11761,7 +11761,7 @@
           "text": [
             [
               "String Constants. ",
-              "Строковые Константы."
+              "Строковые константы."
             ],
             [
               "It contains a set/collection of characters that should be enclosed within double inverted commas.",
@@ -11778,7 +11778,7 @@
             ],
             [
               "“Hello”, “Length”, “ND123”",
-              "«Привет», «Длина», «НД123»"
+              "“Hello”, “Length”, “ND123”"
             ]
           ]
         },
@@ -11853,7 +11853,7 @@
             ],
             [
               "Which is the wrong way of declaring a constant?",
-              "Каков неправильный способ объявления постоянной?"
+              "Какой из способов объявления константы неверен?"
             ]
           ]
         },
@@ -11867,7 +11867,7 @@
                 "text": [
                   [
                     "const int x = 34;",
-                    "конст инт х = 34;"
+                    "const int x = 34;"
                   ]
                 ]
               }
@@ -11889,7 +11889,7 @@
                 "text": [
                   [
                     "int constant x =34;",
-                    "в констант x =34;"
+                    "int constant x =34;"
                   ]
                 ]
               }
@@ -11930,7 +11930,7 @@
                 "text": [
                   [
                     "Integer constant",
-                    "Целостная постоянная"
+                    "Целочисленная константа"
                   ]
                 ]
               }
@@ -11941,7 +11941,7 @@
                 "text": [
                   [
                     "Numeric constant",
-                    "Нумерная постоянная"
+                    "Числовая константа"
                   ]
                 ]
               }
@@ -11952,7 +11952,7 @@
                 "text": [
                   [
                     "String constant",
-                    "Струнная постоянная"
+                    "Строковая константа"
                   ]
                 ]
               }
@@ -11975,7 +11975,7 @@
           "text": [
             [
               "Q3. const char z = “Hello World!”;",
-              "Q3. const char z = «Привет, мир!»;"
+              "Q3. const char z = “Hello World!”;"
             ]
           ]
         },
@@ -11984,7 +11984,7 @@
           "text": [
             [
               "Is this a valid Character constant example? ",
-              "Является ли это постоянным примером персонажа?"
+              "Это корректный пример символьной константы?"
             ],
             [
               "Explain why?",
@@ -12002,7 +12002,7 @@
                 "text": [
                   [
                     "True",
-                    "Правда"
+                    "Верно"
                   ]
                 ]
               }
@@ -12013,7 +12013,7 @@
                 "text": [
                   [
                     "False",
-                    "Фальсе"
+                    "Неверно"
                   ]
                 ]
               }
@@ -13939,7 +13939,7 @@
                 "text": [
                   [
                     "Online Banking and Transaction: The Internet allows us to transfer money online by the net banking system. ",
-                    "Онлайн-банкинг и сделка: Интернет позволяет нам переводить деньги онлайн через систему чистого банкинга."
+                    "Интернет-банкинг и платежи. С помощью интернет-банкинга мы можем переводить деньги через Интернет."
                   ],
                   [
                     "Money can be credited or Debited from one account to the other.",

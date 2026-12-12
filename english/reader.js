@@ -10,6 +10,11 @@ const status = document.querySelector('#lecture-status');
 const sentenceAction = document.querySelector('#sentence-action');
 const announcement = document.querySelector('#translation-announcement');
 const reader = document.querySelector('.lecture');
+const toolbar = document.querySelector('.lecture-toolbar');
+const subject = new URLSearchParams(location.search).get('subject');
+if (['databases', 'analysis', 'variants'].includes(subject)) {
+  document.querySelector('.lecture-brand').href = '../?subject=' + subject;
+}
 const wordPattern = /\bC(?:\+\+|#)|[\p{L}\p{N}]+(?:[’'‑-][\p{L}\p{N}]+)*/gu;
 const latin = /\p{Script=Latin}/u;
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,7 +28,7 @@ let lectures;
 let activeIndex;
 let focusedTarget;
 let actionWord;
-let selectionTimer;
+let selectedForTranslation = [];
 let selectingWithPointer = false;
 
 function wordKey(word) {
@@ -37,7 +42,10 @@ function makeElement(tag, text) {
 }
 
 function appendSentences(parent, sentences) {
-  for (const [source, translation] of sentences) {
+  for (const [rawSource, rawTranslation] of sentences) {
+    // These Word list markers come from the Symbol font's private-use area.
+    const source = rawSource.replace(/^\uF0B7/u, '•');
+    const translation = rawTranslation.replace(/^\uF0B7/u, '•');
     const sentence = makeElement('span');
     sentence.className = 'sentence';
     const original = makeElement('span');
@@ -146,10 +154,26 @@ function setFocusedTarget(target) {
   focusedTarget = target;
 }
 
-function hideSentenceAction() {
-  sentenceAction.hidden = true;
-  actionWord = null;
-  sentenceAction.remove();
+function setSentenceAction(sentences = [], word = null) {
+  actionWord = word;
+  selectedForTranslation = sentences;
+  sentenceAction.hidden = !sentences.length;
+  if (!sentences.length) return;
+  const label = sentences.length === 1 ? 'Перевести предложение' : 'Перевести предложения';
+  sentenceAction.textContent = label;
+  sentenceAction.setAttribute('aria-label', label);
+  sentenceAction.title = label;
+}
+
+function keepVisible(element) {
+  const bounds = element.getBoundingClientRect();
+  const top = toolbar.getBoundingClientRect().bottom + 8;
+  const bottom = sentenceAction.hidden ? innerHeight - 8 : sentenceAction.getBoundingClientRect().top - 30;
+  if (bounds.top < top || bounds.height > bottom - top) {
+    window.scrollBy(0, Math.floor(bounds.top - top));
+  } else if (bounds.bottom > bottom) {
+    window.scrollBy(0, Math.ceil(bounds.bottom - bottom));
+  }
 }
 
 function reveal(element) {
@@ -168,39 +192,39 @@ function toggleWord(token) {
   token.textContent = showRussian ? meaning : word;
   if (showRussian) {
     token.lang = 'ru';
-    token.after(sentenceAction);
-    sentenceAction.hidden = false;
-    actionWord = token;
+    setSentenceAction([token.closest('.sentence')], token);
   } else {
     token.removeAttribute('lang');
-    if (actionWord === token) hideSentenceAction();
+    setSentenceAction();
   }
+  keepVisible(token);
   announcement.lang = showRussian ? 'ru' : 'en';
   announcement.textContent = token.textContent;
   reveal(token);
 }
 
-function translateSentences(sentences, focus = false) {
+function translateSentences(sentences) {
+  if (!sentences.length) return;
+  setSentenceAction();
+  window.getSelection()?.removeAllRanges();
   const results = [];
   for (const sentence of sentences) {
     const {original, replacement} = sentenceData.get(sentence);
-    const hadFocus = original.contains(document.activeElement);
-    if (original.contains(actionWord)) hideSentenceAction();
     original.hidden = true;
     replacement.hidden = false;
-    if (original.contains(focusedTarget) || hadFocus || focus) {
-      setFocusedTarget(replacement);
-      if (hadFocus || focus) replacement.focus({preventScroll: true});
-      focus = false;
-    }
     results.push(replacement.textContent);
     reveal(replacement);
   }
+  const first = sentenceData.get(sentences[0]).replacement;
+  setFocusedTarget(first);
+  first.focus({preventScroll: true});
+  keepVisible(first);
   announcement.lang = 'ru';
   announcement.textContent = results.join(' ');
 }
 
 function restoreSentence(replacement) {
+  setSentenceAction();
   const {original, text} = sentenceData.get(replacement.closest('.sentence'));
   replacement.hidden = true;
   for (const token of original.querySelectorAll('.word[lang="ru"]')) {
@@ -212,6 +236,7 @@ function restoreSentence(replacement) {
   if (firstWord) {
     setFocusedTarget(firstWord);
     firstWord.focus({preventScroll: true});
+    keepVisible(firstWord);
   } else {
     setFocusedTarget(reader.querySelector(targetSelector));
   }
@@ -226,30 +251,20 @@ function selectedSentences() {
   const range = selection.getRangeAt(0);
   if (!reader.contains(range.startContainer) || !reader.contains(range.endContainer)) return [];
 
-  const startNode = range.startContainer;
-  const startElement = startNode.nodeType === Node.ELEMENT_NODE ? startNode : startNode.parentElement;
-  if (startElement?.closest('.word')?.contains(range.endContainer)) return [];
-
   return [...reader.querySelectorAll('.sentence-original:not([hidden])')]
     .filter(original => range.intersectsNode(original))
     .map(original => original.parentElement);
 }
 
-function scheduleSelectionTranslation() {
-  clearTimeout(selectionTimer);
-  if (selectingWithPointer) return;
-  selectionTimer = setTimeout(() => {
-    const sentences = selectedSentences();
-    if (!sentences.length) return;
-    window.getSelection().removeAllRanges();
-    translateSentences(sentences);
-  }, 180);
+function updateSelectionAction() {
+  if (selectingWithPointer || document.activeElement === sentenceAction) return;
+  const sentences = selectedSentences();
+  if (sentences.length || !actionWord) setSentenceAction(sentences);
 }
 
 function renderLecture(index, {updateUrl = true, scroll = true} = {}) {
-  clearTimeout(selectionTimer);
   window.getSelection()?.removeAllRanges();
-  hideSentenceAction();
+  setSentenceAction();
   announcement.textContent = '';
   const lecture = lectures[index - 1];
   const content = document.createDocumentFragment();
@@ -315,8 +330,10 @@ reader.addEventListener('keydown', event => {
     const step = event.key === 'ArrowRight' ? 1 : -1;
     const next = targets[targets.indexOf(target) + step];
     if (next) {
+      setSentenceAction();
       setFocusedTarget(next);
       next.focus();
+      keepVisible(next);
     }
   }
 });
@@ -324,24 +341,37 @@ reader.addEventListener('keydown', event => {
 reader.addEventListener('pointerdown', event => {
   if (event.pointerType === 'touch' || event.button !== 0) return;
   selectingWithPointer = true;
-  clearTimeout(selectionTimer);
 });
 
 function finishSelection() {
   if (!selectingWithPointer) return;
   selectingWithPointer = false;
-  scheduleSelectionTranslation();
+  updateSelectionAction();
 }
 
 window.addEventListener('pointerup', finishSelection);
 window.addEventListener('pointercancel', finishSelection);
 window.addEventListener('blur', finishSelection);
-document.addEventListener('selectionchange', scheduleSelectionTranslation);
-
-sentenceAction.addEventListener('click', () => {
-  const sentence = actionWord?.closest('.sentence');
-  if (sentence) translateSentences([sentence], true);
+document.addEventListener('selectionchange', updateSelectionAction);
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !sentenceAction.hidden) {
+    if (document.activeElement === sentenceAction) focusedTarget?.focus();
+    setSentenceAction();
+  }
 });
+document.addEventListener('pointerdown', event => {
+  if (!sentenceAction.contains(event.target)) setSentenceAction();
+});
+window.addEventListener('scroll', () => {
+  if (!actionWord) return;
+  const bounds = actionWord.getBoundingClientRect();
+  if (bounds.bottom < toolbar.getBoundingClientRect().bottom || bounds.top > innerHeight) {
+    setSentenceAction();
+  }
+});
+// Let users copy the selection until they explicitly choose translation.
+sentenceAction.addEventListener('pointerdown', event => event.preventDefault());
+sentenceAction.addEventListener('click', () => translateSentences(selectedForTranslation));
 
 slider.addEventListener('input', () => {
   goToLecture(Number(slider.value));
@@ -358,8 +388,17 @@ lectureNumber.addEventListener('keydown', (event) => {
     lectureNumber.value = activeIndex;
   }
 });
-previousLecture.addEventListener('click', () => goToLecture(activeIndex - 1));
-nextLecture.addEventListener('click', () => goToLecture(activeIndex + 1));
+for (const [button, direction] of [[previousLecture, -1], [nextLecture, 1]]) {
+  // Leave blur to ordinary clicks and Tab. An arrow commits a pending edit only once.
+  button.addEventListener('mousedown', event => {
+    if (document.activeElement === lectureNumber) event.preventDefault();
+  });
+  button.addEventListener('click', () => {
+    if (lectureNumber.value.trim() !== String(activeIndex)) commitLectureNumber();
+    else goToLecture(activeIndex + direction);
+    lectureNumber.blur();
+  });
+}
 
 window.addEventListener('hashchange', () => {
   if (activeIndex) goToLecture(indexFromHash(), {updateUrl: false});
@@ -368,7 +407,7 @@ window.addEventListener('hashchange', () => {
 async function loadLectures() {
   for (const control of [slider, lectureNumber, previousLecture, nextLecture]) control.disabled = true;
   try {
-    const response = await fetch('data/lectures.json');
+    const response = await fetch('data/lectures.json', {cache: 'no-cache'});
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!Array.isArray(data.lectures) || data.lectures.length !== 15 || !data.dictionary) {

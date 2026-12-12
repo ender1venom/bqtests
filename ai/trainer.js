@@ -23,49 +23,122 @@ export function mountTrainer(root) {
   const reviewButton = byId('review-next');
   const announcement = byId('announcement');
 
-  const storageKey = 'bqtests.ai-trainer.v1';
+  const cardStatus = document.createElement('span');
+  cardStatus.className = 'ai-card-status';
+  positionLabel.after(cardStatus);
+  progressLabel.parentElement.title = 'Один и тот же ответ в разных билетах учитывается один раз';
+  const warning = document.createElement('div');
+  warning.className = 'ai-save-warning';
+  warning.setAttribute('role', 'alert');
+  warning.hidden = true;
+  const retrySave = document.createElement('button');
+  retrySave.type = 'button';
+  retrySave.className = 'secondary';
+  retrySave.textContent = 'Сохранить ещё раз';
+  warning.append('Прогресс не сохранён. Новые отметки исчезнут при перезагрузке.', retrySave);
+  progressBar.before(warning);
+
+  // Older sessions combined the cursor and all ratings. Read that snapshot as
+  // a fallback, but never rewrite another tab's answers when changing cards.
+  const legacyKey = 'bqtests.ai-trainer.v1';
+  const positionKey = legacyKey + '.position';
+  const ratingPrefix = legacyKey + '.rating.';
   const answerPositions = new Map();
-  aiTickets.forEach(({ questions }, ticketIndex) => {
-    questions.forEach(({ answerId }, questionIndex) => {
-      if (!answerPositions.has(answerId)) answerPositions.set(answerId, { ticketIndex, questionIndex });
+  aiTickets.forEach(({ number, questions }) => {
+    questions.forEach(({ answerId }, index) => {
+      if (!answerPositions.has(answerId)) answerPositions.set(answerId, { ticket: number, question: index + 1 });
     });
   });
   const ratings = new Map();
+  const pending = new Set();
   let ticketIndex = 0;
   let questionIndex = 0;
+  let reviewing = false;
 
-  function restoreSession() {
+  function currentId() {
+    return aiTickets[ticketIndex].questions[questionIndex].answerId;
+  }
+
+  function locate(saved) {
+    if (!Number.isInteger(saved?.question)) return null;
+    const index = aiTickets.findIndex(({ number }) => number === saved.ticket);
+    const question = aiTickets[index]?.questions[saved.question - 1];
+    return question && { ticketIndex: index, questionIndex: saved.question - 1, answerId: question.answerId };
+  }
+
+  function readValue(key) {
+    const raw = localStorage.getItem(key);
     try {
-      const saved = JSON.parse(window.localStorage.getItem(storageKey));
-      if (!saved) return;
+      return JSON.parse(raw);
+    } catch {
+      return null;
+    }
+  }
 
-      const savedTicket = aiTickets.findIndex(({ number }) => number === saved.ticket);
-      if (savedTicket >= 0 && Number.isInteger(saved.question) && aiTickets[savedTicket].questions[saved.question - 1]) {
-        ticketIndex = savedTicket;
-        questionIndex = saved.question - 1;
+  function loadProgress(restorePosition = false) {
+    try {
+      const legacy = readValue(legacyKey);
+      for (const [id, fallback] of answerPositions) {
+        if (pending.has(id)) continue;
+        const record = readValue(ratingPrefix + id);
+        const valid = locate(record)?.answerId === id && ['remembered', 'repeat'].includes(record.status);
+        const status = legacy?.ratings?.[id];
+        if (valid) ratings.set(id, record);
+        else if (status === 'remembered' || status === 'repeat') ratings.set(id, { ...fallback, status });
+        else ratings.delete(id);
       }
-
-      for (const [answerId, status] of Object.entries(saved.ratings ?? {})) {
-        if (answerPositions.has(answerId) && (status === 'remembered' || status === 'repeat')) {
-          ratings.set(answerId, status);
+      if (restorePosition) {
+        const saved = readValue(positionKey);
+        const position = locate(saved) || locate(legacy);
+        if (position) {
+          ticketIndex = position.ticketIndex;
+          questionIndex = position.questionIndex;
+          reviewing = saved?.reviewing === true;
         }
       }
     } catch {
-      // The trainer can still be used when storage is unavailable.
+      warning.hidden = false;
     }
   }
 
   function saveSession() {
     try {
-      window.localStorage.setItem(storageKey, JSON.stringify({
+      for (const id of pending) {
+        localStorage.setItem(ratingPrefix + id, JSON.stringify(ratings.get(id)));
+        pending.delete(id);
+      }
+      localStorage.setItem(positionKey, JSON.stringify({
         ticket: aiTickets[ticketIndex].number,
         question: questionIndex + 1,
-        ratings: Object.fromEntries(ratings),
+        reviewing,
       }));
+      if (!warning.hidden) {
+        warning.hidden = true;
+        syncProgress();
+      }
     } catch {
-      // Changes still take effect in the current page.
+      warning.hidden = false;
     }
   }
+
+  function syncProgress() {
+    loadProgress();
+    renderProgress();
+  }
+
+  window.addEventListener('storage', ({ key }) => {
+    if (key === null || key === legacyKey || key.startsWith(ratingPrefix)) syncProgress();
+  });
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) syncProgress();
+  });
+  retrySave.addEventListener('click', () => {
+    saveSession();
+    if (warning.hidden) {
+      announcement.textContent = 'Прогресс сохранён.';
+      ticketToggle.focus({ preventScroll: true });
+    }
+  });
 
   function makeTicketButton(number, select) {
     const button = document.createElement('button');
@@ -109,7 +182,7 @@ export function mountTrainer(root) {
   }
 
   function firstUnresolvedQuestion(ticket) {
-    return ticket.questions.findIndex(({ answerId }) => ratings.get(answerId) !== 'remembered');
+    return ticket.questions.findIndex(({ answerId }) => ratings.get(answerId)?.status !== 'remembered');
   }
 
   function adjacentQuestion(direction) {
@@ -142,31 +215,52 @@ export function mountTrainer(root) {
     sourceLink.hidden = question.answerId !== '16.2';
     keywordList.textContent = answer.keywords.join(' · ');
 
+    previousButton.disabled = adjacentQuestion(-1) === null;
+    nextButton.disabled = adjacentQuestion(1) === null;
+    renderProgress();
+  }
+
+  function renderProgress() {
     ticketButtons.forEach((button, index) => {
       const mastered = firstUnresolvedQuestion(aiTickets[index]) === -1;
       markTicket(button, index === ticketIndex, mastered);
     });
 
-    const masteredCount = [...ratings.values()].filter((status) => status === 'remembered').length;
+    const masteredCount = [...ratings.values()].filter(({ status }) => status === 'remembered').length;
     const reviewCount = ratings.size - masteredCount;
     progressLabel.textContent = `${masteredCount} из ${answerPositions.size}`;
     progressBar.max = answerPositions.size;
     progressBar.value = masteredCount;
+    const current = ratings.get(currentId());
+    if (current?.status !== 'repeat') reviewing = false;
+    let status = '';
+    if (masteredCount === answerPositions.size) status = 'Все ответы запомнены';
+    else if (current) {
+      status = current.status === 'remembered' ? 'Запомнено' : 'На повторении';
+      if (reviewing) status = `Повторение · осталось ${reviewCount}`;
+      else if (current.ticket !== aiTickets[ticketIndex].number) status += ` · общий ответ с билетом ${current.ticket}`;
+    }
+    cardStatus.textContent = status;
+    cardStatus.hidden = !status;
     reviewButton.hidden = reviewCount === 0;
     reviewButton.textContent = `Повторить сложное · ${reviewCount}`;
-    previousButton.disabled = adjacentQuestion(-1) === null;
-    nextButton.disabled = adjacentQuestion(1) === null;
+    fitTicketMenu();
   }
 
-  function selectQuestion(nextTicketIndex, nextQuestionIndex, notice = '') {
+  function selectQuestion(nextTicketIndex, nextQuestionIndex, notice = '', review = false) {
     ticketPicker.open = false;
+    reviewing = review;
     ticketIndex = nextTicketIndex;
     questionIndex = nextQuestionIndex;
     renderQuestion();
     saveSession();
-    questionHeading.focus();
+    questionHeading.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (questionHeading.getBoundingClientRect().top + 72 > window.innerHeight) {
+      root.querySelector('.ai-stage').scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
     const position = `${ticketNumber.textContent} · ${positionLabel.textContent}`;
-    announcement.textContent = [notice, position].filter(Boolean).join(' ');
+    announcement.textContent = [notice, position, cardStatus.textContent].filter(Boolean).join(' ');
   }
 
   function move(direction) {
@@ -185,20 +279,39 @@ export function mountTrainer(root) {
     if (target) selectQuestion(target.index, Math.max(0, target.firstUnresolved));
   }
 
-  function reviewMarkedAnswer() {
-    const marked = [...answerPositions.keys()].filter((answerId) => ratings.get(answerId) === 'repeat');
-    const current = aiTickets[ticketIndex].questions[questionIndex].answerId;
-    const next = (marked.indexOf(current) + 1) % marked.length;
-    const target = answerPositions.get(marked[next]);
-    if (target) selectQuestion(target.ticketIndex, target.questionIndex);
+  function nextReview(skipCurrent = false) {
+    const queue = [...ratings.values()]
+      .filter(({ status }) => status === 'repeat')
+      .sort((a, b) => (a.queuedAt || 0) - (b.queuedAt || 0));
+    if (!queue.length) return null;
+    const current = queue.indexOf(ratings.get(currentId()));
+    return locate(queue[skipCurrent ? (current + 1) % queue.length : 0]);
   }
 
   function rateAnswer(status) {
     if (answerPanel.hidden) return;
 
-    const { answerId } = aiTickets[ticketIndex].questions[questionIndex];
-    ratings.set(answerId, status);
+    const id = currentId();
+    const wasRemembered = ratings.get(id)?.status === 'remembered';
+    ratings.set(id, {
+      ticket: aiTickets[ticketIndex].number,
+      question: questionIndex + 1,
+      status,
+      queuedAt: Date.now(),
+    });
+    pending.add(id);
     const notice = status === 'remembered' ? 'Отмечено «Запомнил».' : 'Отмечено «На повторение».';
+    if (reviewing) {
+      const target = nextReview();
+      if (target) {
+        selectQuestion(target.ticketIndex, target.questionIndex, notice, true);
+        return;
+      }
+    }
+    if (!wasRemembered && ratings.size === answerPositions.size && [...ratings.values()].every(item => item.status === 'remembered')) {
+      selectQuestion(ticketIndex, questionIndex, notice);
+      return;
+    }
     const next = adjacentQuestion(1);
     if (next) {
       selectQuestion(next.ticketIndex, next.questionIndex, notice);
@@ -209,7 +322,7 @@ export function mountTrainer(root) {
     if (firstUnfinished >= 0) {
       selectQuestion(firstUnfinished, firstUnresolvedQuestion(aiTickets[firstUnfinished]), notice);
     } else {
-      selectQuestion(ticketIndex, questionIndex, `${notice} Все ответы запомнены.`);
+      selectQuestion(ticketIndex, questionIndex, notice);
     }
   }
 
@@ -217,6 +330,19 @@ export function mountTrainer(root) {
     makeTicketButton(number, () => selectQuestion(index, 0))
   ));
   ticketGrid.replaceChildren(...ticketButtons);
+
+  const menu = ticketPicker.querySelector('.ai-ticket-menu');
+  function fitTicketMenu() {
+    if (!ticketPicker.open) return;
+    const bottom = menu.getBoundingClientRect().bottom;
+    const excess = bottom + 8 - window.innerHeight;
+    if (excess > 0) window.scrollBy({ top: excess, behavior: 'instant' });
+  }
+  ticketPicker.addEventListener('toggle', fitTicketMenu);
+  window.addEventListener('resize', fitTicketMenu);
+  document.addEventListener('focusin', (event) => {
+    if (ticketPicker.open && !ticketPicker.contains(event.target)) ticketPicker.open = false;
+  });
 
   document.addEventListener('click', (event) => {
     if (ticketPicker.open && !ticketPicker.contains(event.target)) ticketPicker.open = false;
@@ -230,14 +356,33 @@ export function mountTrainer(root) {
   });
 
   byId('random').addEventListener('click', pickAnotherTicket);
-  reviewButton.addEventListener('click', reviewMarkedAnswer);
-  keywordButton.addEventListener('click', () => setKeywordsVisible(keywordPanel.hidden));
-  answerButton.addEventListener('click', () => setAnswerVisible(answerPanel.hidden));
+  reviewButton.addEventListener('click', () => {
+    const target = nextReview(reviewing);
+    if (target) selectQuestion(target.ticketIndex, target.questionIndex, '', true);
+  });
+
+  function revealStart(panel) {
+    if (panel.hidden) return;
+    const rect = panel.getBoundingClientRect();
+    if (rect.top + 64 > window.innerHeight) {
+      const reveal = Math.min(180, rect.height, window.innerHeight / 2);
+      window.scrollBy({ top: rect.top + reveal + 16 - window.innerHeight, behavior: 'instant' });
+    }
+  }
+
+  keywordButton.addEventListener('click', () => {
+    setKeywordsVisible(keywordPanel.hidden);
+    revealStart(keywordPanel);
+  });
+  answerButton.addEventListener('click', () => {
+    setAnswerVisible(answerPanel.hidden);
+    revealStart(answerPanel);
+  });
   byId('repeat').addEventListener('click', () => rateAnswer('repeat'));
   byId('remember').addEventListener('click', () => rateAnswer('remembered'));
   previousButton.addEventListener('click', () => move(-1));
   nextButton.addEventListener('click', () => move(1));
 
-  restoreSession();
+  loadProgress(true);
   renderQuestion();
 }

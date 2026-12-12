@@ -1,51 +1,283 @@
-const {sample,shuffle,prepare,parse,rtfToText}=QuizCore;
-const $=s=>document.querySelector(s),main=$('#main');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
-let storageOK=true;function write(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{storageOK=false}}
-const subjects={
-  databases:{name:'Базы данных',file:'questions.json',theme:'#101614',sessionKey:'practice-session'},
-  analysis:{name:'Анализ данных',file:'questions-data-analysis.json',theme:'#0a0d14',sessionKey:'practice-session-analysis'},
-  variants:{name:'Python',file:'questions-variants.json',theme:'#171020',sessionKey:'practice-session-variants'}
+const {shuffle, prepare} = QuizCore;
+const $ = selector => document.querySelector(selector);
+const main = $('#main');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+const subjects = {
+  databases: {name:'Базы данных', file:'questions.json', theme:'#101614', logo:'logo', sessionKey:'practice-session'},
+  analysis: {name:'Анализ данных', file:'questions-data-analysis.json', theme:'#0a0d14', logo:'analysis', sessionKey:'practice-session-analysis'},
+  variants: {name:'Python', file:'questions-variants.json', theme:'#171020', logo:'python', sessionKey:'practice-session-variants'}
 };
-let subject=new URL(document.baseURI).searchParams.get('subject')||read('practice-subject','databases');
-if(!Object.hasOwn(subjects,subject))subject='databases';
-const sessionKey=()=>subjects[subject].sessionKey;
-const variantIds=['1','2','3'];
-let variantChoice=read('practice-variant','random');
-if(!variantIds.includes(variantChoice))variantChoice='random';
-let bank=null,session=read(sessionKey(),null),mode=30,page=0,showAll=false,mapOpen=false,loadVersion=0;
-$('.brand').onclick=event=>{event.preventDefault();if(bank)home()};
-function chooseSubject(next){
-  if(document.body.dataset.view==='quiz'||!Object.hasOwn(subjects,next)||next===subject)return;
-  if(session)save();
-  subject=next;write('practice-subject',subject);
-  const url=new URL(document.baseURI);url.searchParams.set('subject',subject);
-  window.history.replaceState(null,'',url);
-  session=read(sessionKey(),null);
-  if(session&&(!Array.isArray(session.questions)||!Array.isArray(session.answers)))session=null;
-  bank=null;mode=30;page=0;showAll=false;mapOpen=false;
-  $('#finish-dialog').close();window.scrollTo(0,0);init();
-};
-document.querySelectorAll('[data-subject-choice]').forEach(button=>button.onclick=()=>chooseSubject(button.dataset.subjectChoice));
-function updateSubject(){
-  document.querySelectorAll('[data-subject-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.subjectChoice===subject)));
-  document.documentElement.dataset.subject=subject;
-  document.title='Тесты — '+subjects[subject].name;
-  $('meta[name="theme-color"]').content=subjects[subject].theme;
-  const aiUrl = new URL(document.baseURI);
-  aiUrl.searchParams.set('mode', 'ai');
-  aiUrl.hash = '';
-  $('.ai-link').href = aiUrl.href;
+const variantIds = ['1', '2', '3'];
+const compact = window.matchMedia?.('(max-width: 767px), (max-height: 740px)');
+const courseLinks = $('.footer-subjects');
+function placeCourseLinks() {
+  const container = compact.matches ? $('.nav-inner') : $('.footer-inner');
+  container.append(courseLinks);
+}
+if (compact) {
+  placeCourseLinks();
+  compact.addEventListener('change', placeCourseLinks);
 }
 
-if(session&&(!Array.isArray(session.questions)||!Array.isArray(session.answers)))session=null;
-function save(){write(sessionKey(),session)}
-function setView(view){
-  document.body.dataset.view=view;
-  $('.subject-switch').hidden=view==='quiz';
-  document.querySelectorAll('[data-subject-choice]').forEach(button=>{button.disabled=view==='quiz'});
+const plural = (n, one, few, many) => {
+  if (n % 100 >= 11 && n % 100 <= 14) return many;
+  if (n % 10 === 1) return one;
+  return n % 10 >= 2 && n % 10 <= 4 ? few : many;
+};
+const questionCount = n => n + ' ' + plural(n, 'вопрос', 'вопроса', 'вопросов');
+
+// If a write fails, keep that attempt available in this tab even across subject changes.
+const pending = new Map();
+let storageOK = true;
+function read(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw == null ? fallback : JSON.parse(raw);
+  } catch { return fallback; }
 }
+function write(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch { return false; }
+}
+let subject = new URL(document.baseURI).searchParams.get('subject') || read('practice-subject','databases');
+if (!Object.hasOwn(subjects, subject)) subject = 'databases';
+let variantChoice = read('practice-variant','random');
+if (!variantIds.includes(variantChoice)) variantChoice = 'random';
+const sessionKey = () => subjects[subject].sessionKey;
+const rankingKey = () => 'practice-ranking-' + subject;
+const lastKey = () => sessionKey() + '-last';
+let bank = null, session = null, mode = 30, page = 0, showAll = false, mapOpen = false, loadVersion = 0;
+let invalidSave = false;
+const invalid = Symbol('invalid');
+let attemptSerial = 0;
+
+function isSession(s) {
+  if (!s || !Array.isArray(s.questions) || !s.questions.length || !Array.isArray(s.answers) ||
+      s.questions.length !== s.answers.length || !Number.isInteger(s.index) ||
+      s.index < 0 || s.index >= s.questions.length || typeof s.finished !== 'boolean' ||
+      !s.answers.every(a => a === null || (Number.isInteger(a) && a >= 0 && a < 5))) return false;
+  const source = subject === 'variants'
+    ? bank.variants.find(v => v.id === s.variant)?.questions : bank.questions;
+  if (!source || s.questions.length > source.length) return false;
+  const originals = new Map(source.map(q => [q.id, q]));
+  return s.questions.every(q => {
+    const original = originals.get(q?.id);
+    if (!original || !Array.isArray(q.options) || q.options.length !== 5 ||
+        !Number.isInteger(q.correct) || original.text !== q.text ||
+        q.options[q.correct] !== original.options[original.correct]) return false;
+    originals.delete(q.id);
+    const options = [...original.options].sort();
+    return [...q.options].sort().every((text, i) => text === options[i]);
+  });
+}
+
+function loadAttempt(key = sessionKey()) {
+  let data;
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw == null) return null;
+    try { data = JSON.parse(raw); } catch { return invalid; }
+  } catch { storageOK = false; return null; }
+  if (data == null) return null;
+  if (!isSession(data)) return invalid;
+  // A deterministic ID lets two tabs migrate the same older attempt independently.
+  if (typeof data.id !== 'string' || !data.id) {
+    data.id = 'old-' + data.questions.map(q => q.id).slice(0, 8).join('.');
+  }
+  if (!Number.isSafeInteger(data.revision)) data.revision = 0;
+  return data;
+}
+
+function restore() {
+  const current = pending.get(subject)?.session ?? loadAttempt();
+  invalidSave = current === invalid;
+  session = invalidSave ? null : current;
+}
+
+function historyRows() {
+  const rows = read(rankingKey(), []);
+  return Array.isArray(rows) ? rows.filter(row =>
+    Number.isInteger(row?.total) && row.total > 0 && Number.isInteger(row.correct) &&
+    row.correct >= 0 && row.correct <= row.total && Number.isFinite(row.date)) : [];
+}
+function recordResult() {
+  const entries = historyRows();
+  if (entries.some(row => row.id === session.id)) return true;
+  entries.push({
+    id: session.id, total: session.questions.length, date: Date.now(),
+    correct: session.questions.filter((q, i) => q.correct === session.answers[i]).length,
+    variant: session.variant, isRetry: !!session.isRetry
+  });
+  return write(rankingKey(), entries);
+}
+
+function showStorageStatus() {
+  const warning = $('#save-warning');
+  if (!warning) return;
+  const failed = pending.has(subject) || !storageOK;
+  warning.hidden = !failed && !invalidSave;
+  warning.innerHTML = invalidSave
+    ? 'Сохранённая попытка повреждена. Начните новый тест.'
+    : failed
+      ? 'Сохранение недоступно. Не закрывайте вкладку. <button id="retry-save" class="secondary">Повторить сохранение</button>'
+      : '';
+  if (failed && !invalidSave) $('#retry-save').onclick = retrySave;
+  if ($('.save-note')) $('.save-note').hidden = failed || invalidSave;
+  if ($('#home')) $('#home').textContent = failed ? 'Выйти к выбору' : 'Сохранить и выйти';
+}
+
+// Web Locks serialize the whole read-modify-write operation across tabs on HTTPS.
+function withAttempt(action) {
+  const version = loadVersion;
+  const run = () => { if (version === loadVersion && bank) action(); };
+  // Private browsing and embedded pages may expose the API but deny access.
+  try {
+    const locks = window.navigator?.locks;
+    if (locks) {
+      let entered = false;
+      return locks.request(sessionKey(), () => {
+        entered = true;
+        run();
+      }).catch(error => {
+        if (entered) throw error;
+        run();
+      });
+    }
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error;
+  }
+  run();
+}
+
+function save(manual = false) {
+  const old = pending.get(subject);
+  // Storage may have recovered after another tab made progress.
+  if (old) {
+    const latest = loadAttempt();
+    if (latest && latest !== invalid) {
+      if (latest.id !== session.id) {
+        if (!manual || !confirm('В другой вкладке есть другая попытка. Заменить её текущей?')) return;
+      } else if (latest.finished) {
+        session = latest;
+      } else {
+        session.answers = latest.answers.map((answer, i) => answer ?? session.answers[i]);
+        session.revision = Math.max(latest.revision, session.revision);
+      }
+    }
+  }
+  session.revision++;
+  const stored = write(sessionKey(), session);
+  if (stored && (!session.finished || recordResult())) {
+    pending.delete(subject);
+    storageOK = true;
+  } else {
+    pending.set(subject, {session});
+  }
+  showStorageStatus();
+}
+
+function retrySave() {
+  withAttempt(() => {
+    const cache = pending.get(subject);
+    if (!cache) {
+      storageOK = write('practice-subject', subject);
+      showStorageStatus();
+      return;
+    }
+    const view = document.body.dataset.view;
+    const displayed = session;
+    session = cache.session;
+    save(true);
+    if (view === 'home') home();
+    else if (displayed.id !== session.id) session = displayed;
+    else if (session.finished) openResult(session);
+    else quiz(true);
+  });
+}
+
+// Never let old controls from one attempt change another, or unlock a finished test.
+function changeAttempt(action) {
+  const {id, index} = session;
+  withAttempt(() => {
+    const cached = pending.get(subject);
+    const stored = loadAttempt();
+    const latest = cached?.session ?? stored;
+    if (!latest || latest === invalid || latest.id !== id) {
+      $('#finish-dialog').close();
+      home();
+      return;
+    }
+    session = latest;
+    if (cached && stored?.id === id && stored.finished) {
+      pending.delete(subject);
+      session = stored;
+    }
+    if (session.finished) {
+      $('#finish-dialog').close();
+      openResult(session);
+      return;
+    }
+    session.index = index;
+    action();
+  });
+}
+
+window.addEventListener?.('beforeunload', event => {
+  if (pending.size) {
+    event.preventDefault();
+    event.returnValue = true;
+  }
+});
+window.addEventListener?.('storage', event => {
+  if (!bank || event.key !== sessionKey() || pending.has(subject)) return;
+  if (document.body.dataset.view === 'home') {
+    const current = loadAttempt();
+    if (current && current !== invalid && current.id === session?.id &&
+        !current.finished && $('#resume')) {
+      session = current;
+      $('#resume-count').textContent = answeredCount() + '/' + session.questions.length;
+    } else home();
+  }
+});
+
+$('.brand').onclick = event => { event.preventDefault(); if (bank) home(); };
+function chooseSubject(next) {
+  if (document.body.dataset.view === 'quiz' || !Object.hasOwn(subjects, next) || next === subject) return;
+  subject = next;
+  const url = new URL(document.baseURI);
+  url.searchParams.set('subject', subject);
+  window.history.replaceState(null, '', url);
+  bank = null;
+  session = null;
+  mode = 30;
+  page = 0;
+  showAll = mapOpen = false;
+  $('#finish-dialog').close();
+  window.scrollTo(0,0);
+  init();
+}
+document.querySelectorAll('[data-subject-choice]').forEach(button =>
+  button.onclick = () => chooseSubject(button.dataset.subjectChoice));
+
+function updateSubject() {
+  document.querySelectorAll('[data-subject-choice]').forEach(button =>
+    button.setAttribute('aria-pressed', String(button.dataset.subjectChoice === subject)));
+  document.documentElement.dataset.subject = subject;
+  document.title = 'Тесты — ' + subjects[subject].name;
+  $('meta[name="theme-color"]').content = subjects[subject].theme;
+  $('.brand img').src = 'assets/brand/session-' + subjects[subject].logo + '.svg';
+  $('.english-link').href = './english/?subject=' + subject;
+  $('.ai-link').href = './?subject=' + subject + '&mode=ai';
+}
+function setView(view) {
+  codeObserver?.disconnect();
+  document.body.dataset.view = view;
+  $('.subject-switch').hidden = view === 'quiz';
+  document.querySelectorAll('[data-subject-choice]').forEach(button => { button.disabled = view === 'quiz'; });
+}
+
 const catNames = [
   'databases', 'analysis', 'flower', 'santa-loaf', 'santa', 'pancake', 'owl',
   'orange-guitar', 'kitten-guitar', 'orbit', 'tiny-knife', 'office', 'gamer',
@@ -69,22 +301,7 @@ function catPictures() {
       style="--cat-dx:${jitter(2)}%;--cat-dy:${jitter(2)}%;--cat-angle:${jitter(8)}deg">`;
   }).join('');
 }
-function rankingKey() { return 'practice-ranking-' + subject; }
-function historyRows() {
-  const entries = read(rankingKey(), []);
-  return Array.isArray(entries) ? entries : [];
-}
-function recordResult() {
-  const correct = session.questions.filter((q,i) => q.correct === session.answers[i]).length;
-  const entries = historyRows();
-  entries.push({correct, total:session.questions.length, date:Date.now()});
-  write(rankingKey(), entries);
-}
-function ranking() {
-  const top = historyRows().sort((a,b) => b.correct/b.total - a.correct/a.total || b.total-a.total);
-  if (!top.length) return '';
-  return `<details class="personal-ranking"><summary>Личный рейтинг · ${top.length}</summary><ol>${top.map(e => `<li>${new Date(e.date).toLocaleDateString('ru')} · ${e.correct} из ${e.total} · <b>${Math.round(100*e.correct/e.total)}%</b></li>`).join('')}</ol></details>`;
-}
+
 function variantLabel(id){
   return variantIds.includes(id)?`Вариант ${id}`:'';
 }
@@ -92,7 +309,7 @@ function variantLabel(id){
 function variantPicker(){
   return `<div class="variant-picker" role="group" aria-label="Выбор варианта">
     <div class="variant-options">${bank.variants.map(({id})=>`
-      <button type="button" class="variant-choice" data-variant-choice="${id}" aria-label="${variantLabel(id)}" aria-pressed="${variantChoice===id}">
+      <button type="button" class="variant-choice" data-variant-choice="${id}" aria-pressed="${variantChoice===id}">
         <span class="variant-choice-number">${id.padStart(2,'0')}</span>
         <span class="variant-choice-label">Вариант</span>
         <span class="radio" aria-hidden="true"></span>
@@ -117,66 +334,397 @@ function startChosenQuiz(){
   start(variant.questions,variant.questions.length,false,variant.id);
 }
 
-function home(){
-  setView('home');
-  const isVariants=subject==='variants';
-  const count=isVariants?0:bank.questions.length;
-  const savedVariant=variantLabel(session?.variant);
-  const canResume=session&&!session.finished;
-  main.innerHTML=`<section class="hero hero--split session-screen" data-enter><div class="wrap"><div class="hero-text home-layout">
-    <button class="cat-stage cat-change" type="button" aria-label="Показать других котов" title="Показать других котов">${catPictures()}</button>
-    <div class="setup app-frame${isVariants?' exam-setup':''}" data-visual>
-      <div class="setup-intro"><span class="setup-label">${isVariants?'40 вопросов':subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div>
-      <h1>${isVariants?'Варианты по Python':'Новая сессия'}</h1>
-      ${isVariants?variantPicker():`<div class="mode-grid role="group" aria-label="Количество вопросов"><button class="mode ${mode===30?'selected':''}" data-mode="30" aria-pressed="${mode===30}"><span class="mode-top"><span class="number">30<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span><span class="title">Короткий тест</span><span class="desc">Случайные вопросы</span></button><button class="mode ${mode===count?'selected':''}" data-mode="${count}" aria-pressed="${mode===count}"><span class="mode-top"><span class="number">${count}<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span><span class="title">Полный тест</span><span class="desc">Все вопросы</span></button></div>`}
-      <button class="primary wide btn btn--primary" id="start" ${!isVariants&&count<mode?'disabled':''}><span>Начать тест</span><span class="start-arrow" aria-hidden="true">↗</span></button>
-      <p class="save-note">Прогресс сохраняется</p>
-      ${canResume?`<div class="resume"><span>${savedVariant||'Сохранённый тест'} <b>${session.answers.filter(x=>x!==null).length}/${session.questions.length}</b></span><button class="quiet" id="resume">Продолжить</button></div>`:''}
-    </div>
-  </div></div></section>${!storageOK?'<p class="notice">Не удалось сохранить прогресс. Не закрывайте страницу до завершения теста.</p>':''}`;
-  document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
-    mode=+button.dataset.mode;
-    home();
-    $(`[data-mode="${mode}"]`).focus({preventScroll:true});
-  });
-  const variantButtons=document.querySelectorAll('[data-variant-choice]');
-  variantButtons.forEach(button=>button.onclick=()=>{
-    variantChoice=button.dataset.variantChoice;
-    write('practice-variant',variantChoice);
-    variantButtons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
-  });
-  $('#start').onclick=startChosenQuiz;
-  if(canResume)$('#resume').onclick=quiz;
-  const catButton=$('.cat-change');
-  catButton.onclick=()=>{
-    catButton.innerHTML=catPictures();
-  };
-if ($('#last-result')) $('#last-result').onclick = results;
-window.mountHomeMotion?.();
-}
-function start(source,count,demo=false,variant=null){
-  if(session&&!session.finished&&!confirm('Начать новый тест? Сохранённый незавершённый тест будет заменён.'))return;
-  session={questions:prepare(source,count),answers:Array(count).fill(null),index:0,finished:false,demo};
-  if(variant)session.variant=variant;
-  page=0;
-  save();
-  quiz();
-  window.scrollTo(0,0);
+function answeredCount() {
+  return session.answers.filter(answer => answer !== null).length;
 }
 
+function modePicker(count) {
+  function choice(n, title, description) {
+    return `<button class="mode ${mode === n ? 'selected' : ''}" data-mode="${n}" aria-pressed="${mode === n}">
+      <span class="mode-top"><span class="number">${n}<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span>
+      <span class="title">${title}</span><span class="desc">${description}</span>
+    </button>`;
+  }
+  return `<div class="mode-grid" role="group" aria-label="Количество вопросов">
+    ${choice(30, 'Короткий тест', 'Случайные вопросы')}
+    ${choice(count, 'Полный тест', 'Все вопросы')}
+  </div>`;
+}
+
+const warningSlot = '<div id="save-warning" role="alert" hidden></div>';
+
+function home() {
+  const returning = document.body.dataset.view !== 'home';
+  restore();
+  setView('home');
+  const isVariants = subject === 'variants';
+  const canResume = session && !session.finished;
+  const previous = session?.finished ? session : loadAttempt(lastKey());
+  const last = previous && previous !== invalid && previous.finished ? previous : null;
+  main.innerHTML = `<section class="hero hero--split session-screen" data-enter><div class="wrap"><div class="hero-text home-layout">
+    <button class="cat-stage cat-change" type="button" aria-label="Показать других котов" title="Показать других котов">${catPictures()}</button>
+    <div class="setup app-frame${isVariants ? ' exam-setup' : ''}" data-visual>
+      ${warningSlot}
+      ${canResume ? `<div class="resume">
+        <span>${variantLabel(session.variant) || 'Сохранённый тест'} <b id="resume-count">${answeredCount()}/${session.questions.length}</b></span>
+        <button class="primary" id="resume">Продолжить</button>
+      </div>` : ''}
+      <div class="setup-intro"><span class="setup-label">${isVariants ? '40 вопросов' : subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div>
+      <h1>${isVariants ? 'Варианты по Python' : 'Новая сессия'}</h1>
+      ${isVariants ? variantPicker() : modePicker(bank.questions.length)}
+      <button class="${canResume ? 'secondary' : 'primary'} wide" id="start"><span>${canResume ? 'Начать новый тест' : 'Начать тест'}</span><span class="start-arrow" aria-hidden="true">↗</span></button>
+      ${last ? '<button class="quiet wide" id="last-result">Последний результат</button>' : '<p class="save-note">Прогресс сохраняется</p>'}
+    </div>
+  </div></div></section>`;
+  const modes = document.querySelectorAll('[data-mode]');
+  modes.forEach(button => button.onclick = () => {
+    if (mode === Number(button.dataset.mode)) return;
+    mode = Number(button.dataset.mode);
+    modes.forEach(choice => {
+      choice.setAttribute('aria-pressed', String(choice === button));
+      choice.classList.toggle('selected', choice === button);
+    });
+  });
+  const variants = document.querySelectorAll('[data-variant-choice]');
+  variants.forEach(button => button.onclick = () => {
+    variantChoice = button.dataset.variantChoice;
+    write('practice-variant', variantChoice);
+    variants.forEach(choice => choice.setAttribute('aria-pressed', String(choice === button)));
+  });
+  $('#start').onclick = startChosenQuiz;
+  if (canResume) $('#resume').onclick = () => {
+    restore();
+    if (session && !session.finished) {
+      mapOpen = false;
+      enterQuestion();
+    } else home();
+  };
+  if (last) $('#last-result').onclick = () => openResult(last, true);
+  const catButton = $('.cat-change');
+  let roll = 0;
+  catButton.onclick = async () => {
+    const current = ++roll;
+    const next = catButton.cloneNode(false);
+    next.innerHTML = catPictures();
+    try {
+      await Promise.all(Array.from(next.querySelectorAll('img'), image => image.decode()));
+      if (roll === current) catButton.replaceChildren(...next.children);
+    } catch { /* Keep the current stickers if the next set cannot load. */ }
+  };
+  showStorageStatus();
+  if (returning) window.scrollTo(0, 0);
+  window.mountHomeMotion?.();
+}
+
+function start(source, count, demo = false, variant = null, isRetry = false) {
+  withAttempt(() => {
+    restore();
+    if (session && !session.finished &&
+        !confirm('Начать новый тест? Сохранённый незавершённый тест будет заменён.')) return;
+    if (session?.finished && !write(lastKey(), session) &&
+        !confirm('Не удалось сохранить прошлый разбор. Начать новый тест без него?')) return;
+    pending.delete(subject);
+    invalidSave = false;
+    session = {
+      id: window.crypto?.randomUUID?.() || [Date.now(), ++attemptSerial, Math.random()].join('-'),
+      revision: 0, questions: prepare(source, count), answers: Array(count).fill(null),
+      index: 0, finished: false, demo, isRetry
+    };
+    if (variant) session.variant = variant;
+    mapOpen = false;
+    save();
+    enterQuestion();
+  });
+}
+
+// Only suppress a second pointer click in the same spot across a screen transition.
+// Keyboard activation and a deliberate choice at a different location still work.
+let lastTransition;
+main.addEventListener?.('click', event => {
+  if (!event.detail || !event.target.closest('button')) return;
+  if (lastTransition && event.timeStamp - lastTransition.timeStamp < 320 &&
+      Math.hypot(event.clientX - lastTransition.clientX, event.clientY - lastTransition.clientY) < 24) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    return;
+  }
+  if (event.target.closest('#start, #resume, #next, #prev, #retry, [data-q]')) lastTransition = event;
+}, true);
+
+const codeObserver = window.ResizeObserver && new ResizeObserver(entries => {
+  for (const {target} of entries) {
+    const scrollable = target.scrollWidth > target.clientWidth;
+    target.nextElementSibling.hidden = !scrollable;
+    target.tabIndex = scrollable ? 0 : -1;
+  }
+});
+function observeCode() {
+  codeObserver?.disconnect();
+  if (subject === 'variants' && codeObserver) {
+    document.querySelectorAll('.question-code').forEach(el => codeObserver.observe(el));
+  }
+}
 function questionHeading(text,tag){
   const separator=subject==='variants'?text.indexOf('\n'):-1;
   if(separator<0)return `<${tag} class="question-text">${esc(text)}</${tag}>`;
   return `<${tag} class="question-text">${esc(text.slice(0,separator))}</${tag}>
-    <pre class="question-code"><code>${esc(text.slice(separator+1))}</code></pre>`;
+    <pre class="question-code" tabindex="0" aria-label="Код Python"><code>${esc(text.slice(separator+1))}</code></pre>
+    <p class="code-hint" hidden>Код можно прокрутить вбок</p>`;
 }
 
-function quiz(){setView("quiz");const {questions,answers,index}=session,q=questions[index],answered=answers.filter(x=>x!==null).length;page=Math.floor(index/50);main.innerHTML=`<div class="quiz-head"><button class="quiet" id="home">Сохранить и выйти</button><span>${session.demo?'Пробный вопрос':`${variantLabel(session.variant)||'Тест'} · ${questions.length} вопросов`}</span></div><div class="progress" role="progressbar" aria-label="Отвечено" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${questions.length}"><i style="width:${answered/questions.length*100}%"></i></div><div class="quiz-layout"><article class="question-card"><div class="q-meta">Вопрос ${index+1} / ${questions.length}</div>${questionHeading(q.text,'h1')}<div class="options" role="group" aria-label="Варианты ответа">${q.options.map((o,i)=>`<button class="option ${answers[index]===i?'selected':''}" aria-pressed="${answers[index]===i}" ${answers[index]!==null?'disabled':''} data-verdict="${answers[index]===null?'':i===q.correct?'correct':answers[index]===i?'wrong':''}" data-answer="${i}"><span class="letter">${'АБВГД'[i]}</span><span class="answer-content">${esc(o)}</span></button>`).join('')}</div>${answers[index]!==null?`<p class="answer-feedback" role="status"><b>${answers[index]===q.correct?'Верно':'Ошибка'}</b> · Правильный ответ — <span class="answer-feedback-text">${esc(q.options[q.correct])}</span></p>`:''}<div class="q-actions"><button class="secondary" id="prev" ${index===0?'disabled':''}>Назад</button><button class="primary" id="next">${index===questions.length-1?'Завершить тест':answers[index]===null?'Пропустить':'Следующий вопрос'}</button></div></article><aside class="navigator" data-open="${mapOpen}"><h2>Карта вопросов</h2><button class="map-toggle secondary wide" id="map-toggle" aria-expanded="${mapOpen}" aria-controls="question-map">${mapOpen?'Скрыть карту вопросов':'Открыть карту вопросов'}</button><p class="nav-count"><b>${answered}</b><span> / ${questions.length} ответов</span></p><div id="question-map" class="map-body"><div id="nav"></div><p class="legend"><i></i> Вопрос с ответом</p></div><button class="secondary wide" id="finish">Завершить тест</button></aside></div>`;document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>{if(session.answers[index]!==null)return;session.answers[index]=+b.dataset.answer;save();quiz();$('#next').focus({preventScroll:true})});$('#prev').onclick=()=>go(index-1);$('#next').onclick=()=>index===questions.length-1?askFinish():go(index+1);$('#finish').onclick=askFinish;$('#home').onclick=home;$('#map-toggle').onclick=()=>{mapOpen=!mapOpen;const toggle=$('#map-toggle');toggle.setAttribute('aria-expanded',String(mapOpen));toggle.textContent=mapOpen?'Скрыть карту вопросов':'Открыть карту вопросов';$('.navigator').dataset.open=String(mapOpen)};nav()}
-function nav(){const total=session.questions.length,pages=Math.ceil(total/50),from=page*50;$('#nav').innerHTML=`${pages>1?`<div class="nav-pages"><button id="nav-prev" class="quiet" ${page===0?'disabled':''} aria-label="Предыдущие 50 вопросов">‹</button><span>${from+1}–${Math.min(from+50,total)}</span><button id="nav-next" class="quiet" ${page===pages-1?'disabled':''} aria-label="Следующие 50 вопросов">›</button></div>`:''}<div class="nav-grid">${session.questions.slice(from,from+50).map((_,i)=>{const n=i+from;return `<button data-q="${n}" class="${session.index===n?'current':session.answers[n]!==null?'answered':''}" aria-label="Вопрос ${n+1}${session.answers[n]!==null?', ответ выбран':''}" ${session.index===n?'aria-current="step"':''}>${n+1}</button>`}).join('')}</div>`;document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>go(+b.dataset.q));if(pages>1){$('#nav-prev').onclick=()=>{page--;nav()};$('#nav-next').onclick=()=>{page++;nav()}}}
-function go(n){session.index=n;save();quiz();window.scrollTo({top:0,behavior:'instant'});$('.question-card h1').setAttribute('tabindex','-1');$('.question-card h1').focus({preventScroll:true})}
-function askFinish(){const missing=session.answers.filter(x=>x===null).length;$('#finish-message').textContent=missing?`Без ответа осталось ${missing} вопросов. Они будут учтены как пропущенные и попадут в разбор.`:'Все ответы выбраны. Перейдём к результату и разбору ошибок.';$('#finish-dialog').showModal()}
-$('#cancel-finish').onclick=()=>$('#finish-dialog').close();$('#confirm-finish').onclick=()=>{$('#finish-dialog').close();if(session.finished)return;session.finished=true;save();recordResult();showAll=false;results();window.scrollTo(0,0)};
-function results(){setView("results");const qs=session.questions,correct=qs.filter((q,i)=>session.answers[i]===q.correct).length,skipped=session.answers.filter(x=>x===null).length,errors=qs.length-correct-skipped;const items=qs.map((q,i)=>({...q,i})).filter(q=>showAll||session.answers[q.i]!==q.correct);main.innerHTML=`<p class="eyebrow">${session.demo?'ПРОБНЫЙ ВОПРОС ЗАВЕРШЁН':'ТЕСТ ЗАВЕРШЁН'}${session.variant?` · ${variantLabel(session.variant)}`:''}</p><div class="result-banner"><div><h1>${correct===qs.length?'Все ответы верны.':'Ваш результат.'}</h1><p>${correct} верно · ${errors} ошибок · ${skipped} пропущено</p></div><div class="score" style="--score:${Math.round(correct/qs.length*100)}%"><span>${Math.round(correct/qs.length*100)}<small>%</small></span></div></div><div class="result-actions"><button class="primary" id="retry" ${correct===qs.length?'disabled':''}>Повторить ошибки (${qs.length-correct})</button><button class="secondary" id="result-home">${session.variant?'К выбору варианта':'К выбору режима'}</button></div>${ranking()}<details class="review-details" ${showAll?'open':''}><summary>Разбор ответов</summary><div class="filter"><h2>Разбор ответов</h2><button class="secondary" id="filter">${showAll?'Показать только ошибки':'Показать все ответы'}</button></div>${items.length?items.map(q=>{const answer=session.answers[q.i];return `<article class="review"><p class="q-meta">ВОПРОС ${q.i+1} · ${answer===null?'ПРОПУЩЕН':answer===q.correct?'ВЕРНО':'ОШИБКА'}</p>${questionHeading(q.text,'h3')}${answer!==q.correct?`<p class="wrong-text"><b>Ваш ответ:</b> <span class="answer-content">${answer===null?'Не выбран':esc(q.options[answer])}</span></p>`:''}<p class="right-text"><b>Правильный ответ:</b> <span class="answer-content">${esc(q.options[q.correct])}</span></p>${q.explanation?`<p class="muted">${esc(q.explanation)}</p>`:'<p class="hint">Правильный вариант указан по ключу учебного материала.</p>'}</article>`}).join(''):'<div class="empty"><h3>Ошибок нет</h3><p class="muted">Все ответы правильные. Можно переходить к следующему тесту.</p></div>'}</details>`;$('#filter').onclick=()=>{showAll=!showAll;results()};$('#result-home').onclick=home;$('#retry').onclick=()=>{const wrong=qs.filter((q,i)=>session.answers[i]!==q.correct);start(wrong,wrong.length,session.demo,session.variant)}}
+function enterQuestion() {
+  quiz();
+  window.scrollTo(0, 0);
+  $('.question-card h1').focus({preventScroll:true});
+}
+
+function quiz(sameQuestion = false) {
+  setView('quiz');
+  const {questions, answers, index} = session;
+  const q = questions[index], total = questions.length;
+  const answered = answeredCount(), answer = answers[index];
+  const last = index === total - 1;
+  const verdict = answer === q.correct ? 'Верно' : 'Ошибка';
+  page = Math.floor(index / 50);
+
+  main.innerHTML = `<div class="quiz-head">
+      <button class="quiet" id="home">Сохранить и выйти</button>
+      <span>${variantLabel(session.variant) || 'Тест'} · ${questionCount(total)}</span>
+    </div>
+    ${warningSlot}
+    <div class="progress" role="progressbar" aria-label="Отвечено" aria-valuenow="${answered}" aria-valuemin="0" aria-valuemax="${total}"><i style="width:${answered / total * 100}%"></i></div>
+    <div class="quiz-layout">
+      <article class="question-card${sameQuestion ? ' same-question' : ''}">
+        <div class="q-meta">Вопрос ${index + 1} / ${total}</div>
+        ${questionHeading(q.text, 'h1')}
+        <div class="options" role="group" aria-label="Варианты ответа">
+          ${q.options.map((option, i) => {
+            const selected = i === answer;
+            const state = answer === null ? '' : i === q.correct ? 'correct' : selected ? 'wrong' : '';
+            return `<button class="option${selected ? ' selected' : ''}" aria-pressed="${selected}"
+                ${answer !== null ? 'disabled' : ''} data-verdict="${state}" data-answer="${i}">
+              <span class="letter">${'АБВГД'[i]}</span>
+              <span class="option-copy">${selected ? `<strong class="inline-verdict">${verdict}</strong>` : ''}<span class="answer-content">${esc(option)}</span></span>
+            </button>`;
+          }).join('')}
+        </div>
+        ${answer !== null ? `<p class="answer-feedback" role="status"><b>${verdict}</b> · Правильный ответ — <span class="answer-feedback-text">${esc(q.options[q.correct])}</span></p>` : ''}
+        <div class="q-actions">
+          <button class="secondary" id="prev" ${index === 0 ? 'disabled' : ''}>Назад</button>
+          <button class="primary" id="next">${last ? 'Завершить тест' : answer === null ? 'Пропустить' : 'Следующий вопрос'}</button>
+        </div>
+      </article>
+      <aside class="navigator" data-open="${mapOpen}">
+        <h2>Карта вопросов</h2>
+        <button class="map-toggle secondary wide" id="map-toggle" aria-expanded="${mapOpen}" aria-controls="question-map">${mapOpen ? 'Скрыть' : 'Открыть'} карту вопросов</button>
+        <p class="nav-count"><b>${answered}</b><span> / ${total} ${plural(total,'ответ','ответа','ответов')}</span></p>
+        <div id="question-map" class="map-body"><div id="nav"></div><p class="legend"><i></i> Вопрос с ответом</p></div>
+        ${last ? '' : '<button class="secondary wide" id="finish">Завершить тест</button>'}
+      </aside>
+    </div>`;
+  $('.question-card h1').setAttribute('tabindex', '-1');
+  observeCode();
+  document.querySelectorAll('[data-answer]').forEach(button => button.onclick = event => {
+    if (answer !== null) return;
+    changeAttempt(() => {
+      if (session.answers[index] === null) {
+        session.answers[index] = Number(button.dataset.answer);
+        save();
+      }
+      quiz(true);
+      $('#next').focus({preventScroll: event?.detail !== 0});
+    });
+  });
+  $('#prev').onclick = () => go(index - 1);
+  $('#next').onclick = () => last ? askFinish() : go(index + 1);
+  if (!last) $('#finish').onclick = askFinish;
+  $('#home').onclick = home;
+  $('#map-toggle').onclick = () => {
+    mapOpen = !mapOpen;
+    const toggle = $('#map-toggle');
+    toggle.setAttribute('aria-expanded', String(mapOpen));
+    toggle.textContent = (mapOpen ? 'Скрыть' : 'Открыть') + ' карту вопросов';
+    $('.navigator').dataset.open = String(mapOpen);
+  };
+  showStorageStatus();
+  nav();
+}
+function nav() {
+  const total = session.questions.length;
+  const pages = Math.ceil(total / 50), from = page * 50;
+  $('#nav').innerHTML = `
+    ${pages > 1 ? `<div class="nav-pages">
+      <button id="nav-prev" class="quiet" ${page === 0 ? 'disabled' : ''} aria-label="Предыдущие 50 вопросов">‹</button>
+      <span aria-live="polite">${from + 1}–${Math.min(from + 50, total)}</span>
+      <button id="nav-next" class="quiet" ${page === pages - 1 ? 'disabled' : ''} aria-label="Следующие 50 вопросов">›</button>
+    </div>` : ''}
+    <div class="nav-grid">${session.questions.slice(from, from + 50).map((_, i) => {
+      const n = i + from, answered = session.answers[n] !== null;
+      return `<button data-q="${n}" class="${session.index === n ? 'current' : answered ? 'answered' : ''}"
+        aria-label="Вопрос ${n + 1}${answered ? ', ответ выбран' : ''}" ${session.index === n ? 'aria-current="step"' : ''}>${n + 1}</button>`;
+    }).join('')}</div>`;
+  document.querySelectorAll('[data-q]').forEach(button => button.onclick = () => go(Number(button.dataset.q)));
+  if (pages > 1) {
+    function turn(step) {
+      page += step;
+      nav();
+      const target = step > 0 ? $('#nav-next') : $('#nav-prev');
+      (target.disabled ? $('[data-q="' + page * 50 + '"]') : target).focus();
+    }
+    $('#nav-prev').onclick = () => turn(-1);
+    $('#nav-next').onclick = () => turn(1);
+  }
+}
+function go(n) {
+  if (n < 0 || n >= session.questions.length) return;
+  changeAttempt(() => {
+    session.index = n;
+    save();
+    enterQuestion();
+  });
+}
+function askFinish() {
+  const missing = session.questions.length - answeredCount();
+  $('#finish-message').textContent = missing
+    ? `Без ответа — ${questionCount(missing)}. Пропуски попадут в разбор.`
+    : 'Все ответы выбраны. Перейдём к результату и разбору ошибок.';
+  $('#finish-dialog').showModal();
+}
+$('#cancel-finish').onclick = () => $('#finish-dialog').close();
+$('#confirm-finish').onclick = () => {
+  $('#finish-dialog').close();
+  changeAttempt(() => {
+    session.finished = true;
+    save();
+    openResult(session);
+  });
+};
+function openResult(attempt, review = false) {
+  session = attempt;
+  showAll = false;
+  results();
+  showStorageStatus();
+  if (review) $('.review-details').open = true;
+  window.scrollTo(0,0);
+}
+
+function formatPercent(correct, total) {
+  return (100 * correct / total).toLocaleString('ru-RU', {maximumFractionDigits: 1});
+}
+
+function ranking() {
+  const rows = historyRows();
+  if (!rows.length) return '';
+
+  function group(title, entries) {
+    if (!entries.length) return '';
+    return `<h3>${title}</h3><ol>${entries.map(row => {
+      const variant = variantLabel(row.variant);
+      const mode = row.isRetry ? 'Повтор' : row.isRetry === false
+        ? variant ? 'Тест' : row.total === 30 ? 'Короткий тест' : 'Полный тест'
+        : 'Режим не указан';
+      return `<li>${[mode, variant, new Date(row.date).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}
+        <span>${row.correct} из ${row.total} · <b>${formatPercent(row.correct, row.total)}%</b></span></li>`;
+    }).join('')}</ol>`;
+  }
+
+  const byDate = (a, b) => b.date - a.date;
+  const tests = rows.filter(row => row.isRetry === false)
+    .sort((a, b) => b.correct / b.total - a.correct / a.total || b.total - a.total || byDate(a, b));
+  return `<details class="personal-ranking"><summary><h2>Личный рейтинг · ${rows.length}</h2></summary>
+    ${group('Тесты по результату', tests)}
+    ${group('Повторение по дате', rows.filter(row => row.isRetry === true).sort(byDate))}
+    ${group('Ранее сохранённые результаты', rows.filter(row => row.isRetry == null).sort(byDate))}
+  </details>`;
+}
+
+function results() {
+  setView('results');
+  const {questions, answers, variant, isRetry} = session;
+  const total = questions.length;
+  const wrong = questions.filter((q, i) => answers[i] !== q.correct);
+  const correct = total - wrong.length;
+  const skipped = answers.filter(answer => answer === null).length;
+  const errors = wrong.length - skipped;
+  const retryLabel = !errors ? 'Пройти пропущенные' : !skipped ? 'Повторить ошибки' : 'Повторить ошибки и пропуски';
+  const subsetLabel = !errors ? 'Только пропущенные' : !skipped ? 'Только ошибки' : 'Ошибки и пропуски';
+  const filterLabel = () => showAll ? subsetLabel : 'Все ответы';
+  const title = isRetry ? 'Повторение завершено' : 'Тест завершён';
+  if (!wrong.length) showAll = true;
+
+  main.innerHTML = `
+    ${warningSlot}
+    <p class="eyebrow">${title}${variant ? ' · ' + variantLabel(variant) : ''}</p>
+    <div class="result-banner">
+      <div>
+        <h1>${wrong.length ? 'Ваш результат' : 'Все ответы верны'}</h1>
+        <p>${correct} верно · ${errors} ${plural(errors, 'ошибка', 'ошибки', 'ошибок')} · ${skipped} пропущено</p>
+      </div>
+      <div class="score" style="--score:${100 * correct / total}%"><span>${formatPercent(correct, total)}<small>%</small></span></div>
+    </div>
+    <div class="result-actions">
+      ${wrong.length ? `<button class="primary" id="retry">${retryLabel} (${wrong.length})</button>` : ''}
+      <button class="${wrong.length ? 'secondary' : 'primary'}" id="result-home">${variant ? 'К выбору варианта' : 'К выбору режима'}</button>
+    </div>
+    ${ranking()}
+    <details class="review-details">
+      <summary><h2>Разбор ответов</h2></summary>
+      <div class="filter">
+        <input type="search" id="review-search" aria-label="Номер или текст вопроса" placeholder="Номер или текст вопроса" autocomplete="off" aria-controls="review-list">
+        ${wrong.length ? `<button class="secondary" id="filter" aria-controls="review-list">${filterLabel()}</button>` : ''}
+      </div>
+      <p id="review-status" class="muted" role="status"></p>
+      <div id="review-list"></div>
+    </details>`;
+
+  $('#result-home').onclick = home;
+  if (wrong.length) $('#retry').onclick = () => start(wrong, wrong.length, false, variant, true);
+
+  const search = $('#review-search');
+  const list = $('#review-list');
+  const filter = $('#filter');
+  function renderReview() {
+    const query = (search.value || '').trim().toLowerCase();
+    const number = /^\d+$/.test(query) ? Number(query) : null;
+    let count = 0;
+    list.innerHTML = questions.map((q, i) => {
+      const answer = answers[i];
+      const right = answer === q.correct;
+      if (!showAll && right) return '';
+      if (number !== null ? i + 1 !== number : !q.text.toLowerCase().includes(query)) return '';
+      count++;
+      return `<article class="review">
+        <p class="q-meta">Вопрос ${i + 1} · ${answer === null ? 'Пропущен' : right ? 'Верно' : 'Ошибка'}</p>
+        ${questionHeading(q.text, 'h3')}
+        ${right ? '' : `<p class="wrong-text"><b>Ваш ответ:</b> <span class="answer-content">${answer === null ? 'Не выбран' : esc(q.options[answer])}</span></p>`}
+        <p class="right-text"><b>Правильный ответ:</b> <span class="answer-content">${esc(q.options[q.correct])}</span></p>
+        ${q.explanation ? `<p class="muted">${esc(q.explanation)}</p>` : ''}
+      </article>`;
+    }).join('');
+    observeCode();
+    $('#review-status').textContent = count
+      ? `${showAll ? 'Все ответы' : subsetLabel} · ${count} из ${total}`
+      : showAll || number !== null && (number < 1 || number > total)
+        ? 'Вопрос не найден' : 'Совпадений нет. Проверьте «Все ответы».';
+  }
+
+  // Keep the controls in view even when a long review shrinks to a single match.
+  function updateReview() {
+    const toolbar = $('.review-details .filter');
+    const pinned = toolbar.getBoundingClientRect().top <= 0;
+    renderReview();
+    if (pinned) toolbar.scrollIntoView({block: 'start', behavior: 'instant'});
+  }
+  search.oninput = updateReview;
+  if (wrong.length) filter.onclick = () => {
+    showAll = !showAll;
+    filter.textContent = filterLabel();
+    if (!showAll) search.value = '';
+    updateReview();
+  };
+  renderReview();
+}
+
 function validateQuestions(questions,ids){
   if(!Array.isArray(questions)||!questions.length)throw Error('Банк пуст');
   for(const q of questions){
@@ -206,19 +754,20 @@ function validateBank(data){
 
 async function init(){
   const version=++loadVersion;
+  setView('loading');
+  storageOK = write('practice-subject', subject);
   updateSubject();
-  main.innerHTML='<p class="muted" role="status">Загружаем вопросы…</p>';
+  main.innerHTML = '<div class="load-state"><p class="muted" role="status">Загружаем вопросы…</p></div>';
   try{
     const response=await fetch(new URL(subjects[subject].file,document.baseURI),{cache:'no-cache'});
     if(!response.ok)throw Error('HTTP '+response.status);
     const data=await response.json();
     if(version!==loadVersion)return;
     bank=validateBank(data);
-    updateSubject();
     home();
   }catch(error){
     if(version!==loadVersion)return;
-    main.innerHTML='<h1>Не удалось загрузить вопросы</h1><p class="muted">Проверьте соединение и попробуйте ещё раз.</p><button class="primary" id="reload">Повторить загрузку</button>';
+    main.innerHTML='<div class="load-state" role="alert"><h1>Не удалось загрузить вопросы</h1><p class="muted">Проверьте соединение и попробуйте ещё раз.</p><button class="primary" id="reload">Повторить загрузку</button></div>';
     $('#reload').onclick=init;
     console.error('Question bank:',error);
   }
@@ -230,6 +779,7 @@ async function initAi() {
   const brand = $('.brand');
   brand.href = homeUrl.href;
   brand.onclick = null;
+  $('.brand img').src = 'assets/brand/session-ai.svg';
   setView('quiz');
   document.documentElement.dataset.subject = 'ai';
   document.title = 'Введение в ИИ — Сессия';
@@ -237,11 +787,12 @@ async function initAi() {
   main.innerHTML = '<p class="muted" role="status">Загружаем билеты…</p>';
 
   try {
-    const { mountTrainer } = await import('./ai/trainer.js?v=ai-ticket-picker-1');
+    const { mountTrainer } = await import('./ai/trainer.js?v=session-2');
     main.replaceChildren($('#ai-trainer').content.cloneNode(true));
     mountTrainer(main);
   } catch (error) {
-    main.innerHTML = '<p role="alert">Не удалось загрузить билеты.</p>';
+    main.innerHTML = '<div class="load-state" role="alert"><h1>Не удалось загрузить билеты</h1><button class="primary" id="reload">Повторить загрузку</button></div>';
+    $('#reload').onclick = () => window.location.reload();
     console.error('AI trainer:', error);
   }
 }

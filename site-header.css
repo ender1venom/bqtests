@@ -47,3 +47,18 @@
     --site-gutter: 16px;
   }
 }
+
+.brand img {
+  display: block;
+  width: 152px;
+  height: 38px;
+  transition: opacity .15s ease;
+}
+
+@media (hover: hover) {
+  .brand:hover img { opacity: .84; }
+}
+
+@media (max-width: 767px) {
+  .brand img { width: 132px; height: 33px; }
+}

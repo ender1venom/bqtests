@@ -44,6 +44,22 @@
   font-variant-numeric: tabular-nums;
 }
 
+.ai-save-warning:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--ai-warm-ink);
+  font-size: 14px;
+}
+
+.ai-save-warning button {
+  padding: 6px 12px;
+  min-height: 44px;
+}
+
 .ai-progress {
   display: block;
   width: 100%;
@@ -72,6 +88,11 @@
 
 .ai-question-meta {
   margin-bottom: 14px;
+}
+
+.ai-card-status {
+  color: var(--ai-warm-ink);
+  font-size: 13px;
 }
 
 .ai-ticket-picker {
@@ -123,14 +144,14 @@
 }
 
 .ai-ticket-menu {
+  display: flex;
+  flex-direction: column;
   position: absolute;
   z-index: 2;
   inset: calc(100% + 6px) auto auto 0;
   width: min(18rem, calc(100vw - var(--gut) * 2 - 34px));
-  max-height: min(23rem, 58svh);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 12px;
+  max-height: calc(100dvh - 80px);
+  padding: 8px;
   border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
   border-radius: 12px;
   background: var(--ai-menu-surface);
@@ -155,8 +176,14 @@
 
 .ai-ticket-menu .nav-grid {
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 4px;
   margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ai-ticket-menu .nav-grid button:focus-visible {
+  outline-offset: -3px;
 }
 
 .ai-ticket-menu .nav-grid button {
@@ -189,13 +216,30 @@
 
 .ai-ticket-actions {
   display: grid;
-  gap: 6px;
-  margin-top: 10px;
+  flex: none;
+  gap: 4px;
+  margin-top: 6px;
 }
 
 .ai-ticket-actions button {
+  min-height: 44px;
   padding: 8px 10px;
   font-size: 13px;
+}
+
+@media (min-width: 540px) and (max-height: 520px) {
+  .ai-ticket-menu {
+    width: min(28rem, calc(100vw - var(--gut) * 2 - 84px));
+  }
+
+  .ai-ticket-menu .nav-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .ai-ticket-actions {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
 }
 
 .ai-disclosures,
