@@ -409,7 +409,7 @@ function home() {
         <button class="primary" id="resume">Продолжить</button>
       </div>` : ''}
       <div class="setup-intro"><span class="setup-label">${isVariants ? '40 вопросов' : subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div>
-      <h1>${isVariants ? 'Варианты по Python' : 'Новая сессия'}</h1>
+      ${subject === 'databases' ? '' : `<h1>${isVariants ? 'Варианты по Python' : 'Новая сессия'}</h1>`}
       ${isVariants ? variantPicker() : modePicker(bank.questions.length)}
       <button class="${canResume ? 'secondary' : 'primary'} wide" id="start"><span>${canResume ? 'Начать новый тест' : 'Начать тест'}</span><span class="start-arrow" aria-hidden="true">↗</span></button>
       ${last ? '<button class="quiet wide" id="last-result">Последний результат</button>' : '<p class="save-note">Прогресс сохраняется</p>'}
