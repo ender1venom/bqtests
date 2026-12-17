@@ -408,7 +408,7 @@ function home() {
         <span>${variantLabel(session.variant) || 'Сохранённый тест'} <b id="resume-count">${answeredCount()}/${session.questions.length}</b></span>
         <button class="primary" id="resume">Продолжить</button>
       </div>` : ''}
-      <div class="setup-intro"><span class="setup-label">${isVariants ? '40 вопросов' : subjects[subject].name}</span><span class="session-status"><i aria-hidden="true"></i>Без таймера</span></div>
+      <div class="setup-intro"><span class="setup-label">${isVariants ? '40 вопросов' : subjects[subject].name}</span></div>
       ${subject === 'databases' ? '' : `<h1>${isVariants ? 'Варианты по Python' : 'Новая сессия'}</h1>`}
       ${isVariants ? variantPicker() : modePicker(bank.questions.length)}
       <button class="${canResume ? 'secondary' : 'primary'} wide" id="start"><span>${canResume ? 'Начать новый тест' : 'Начать тест'}</span><span class="start-arrow" aria-hidden="true">↗</span></button>

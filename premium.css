@@ -83,8 +83,7 @@ button.cat-stage:focus-visible { outline: 2px solid var(--accent); outline-offse
 .cat-sticker--lower { --cat-x: 19%; --cat-y: 77%; }
 .setup{border:0;border-radius:0;padding:48px;max-width:none;justify-self:stretch;align-self:stretch;display:flex;flex-direction:column;justify-content:center;background:transparent}
 .setup-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;font-size:13px}
-.setup-label{color:var(--muted)}.session-status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}
-.session-status i{width:5px;height:5px;background:var(--accent);border-radius:50%}
+.setup-label{color:var(--muted)}
 .hero .setup h1{font-size:36px;line-height:1.15;letter-spacing:-1.4px;margin:0 0 32px}
 .mode-grid{gap:12px}.mode{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:20px;min-height:186px}
 .mode.selected{background:var(--selected);border-color:var(--accent)}.mode:hover{background:var(--hover);border-color:var(--muted)}
@@ -108,7 +107,7 @@ body:not([data-view="home"]) main{max-width:1200px;padding-top:calc(var(--nav) +
  .setup{padding:24px}.setup-intro{margin-bottom:14px;flex-wrap:nowrap}.hero .setup h1{font-size:28px;letter-spacing:-1px;margin-bottom:24px}.mode-grid{grid-template-columns:1fr 1fr}.mode{display:flex;padding:16px;min-height:170px}.mode-top{display:flex;grid-column:auto;grid-row:auto;margin-bottom:18px}.number{font-size:34px}.mode .radio{position:static;width:15px;height:15px;margin-top:4px}.mode .title{padding:0;font-size:13px;margin-bottom:5px}.mode .desc{padding:0;font-size:12px}.setup #start{height:52px;margin-top:20px}.save-note{margin-top:14px}
  .footer-inner{justify-content:center}.question-card h1{font-size:22px}.question-card{padding:24px 16px}.quiz-layout{gap:16px}body:not([data-view="home"]) main{padding-top:calc(var(--nav) + 20px)}
 }
-@media(max-width:359px){.setup{padding:20px}.setup-intro{font-size:12px}.session-status{font-size:11px}.mode{padding:12px}.mode .title{font-size:12px}.mode .desc{font-size:12px}.number{font-size:32px}}
+@media(max-width:359px){.setup{padding:20px}.setup-intro{font-size:12px}.mode{padding:12px}.mode .title{font-size:12px}.mode .desc{font-size:12px}.number{font-size:32px}}
 
 .skip{left:max(var(--gut),calc((100vw - 1200px)/2))}
 
