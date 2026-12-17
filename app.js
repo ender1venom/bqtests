@@ -8,6 +8,7 @@ const subjects = {
   variants: {name:'Python', file:'questions-variants.json', theme:'#171020', logo:'python', sessionKey:'practice-session-variants'}
 };
 const variantIds = ['1', '2', '3'];
+const uniqueDatabaseCount = 200;
 const compact = window.matchMedia?.('(max-width: 767px), (max-height: 740px)');
 const courseLinks = $('.footer-subjects');
 function placeCourseLinks() {
@@ -322,9 +323,21 @@ function variantPicker(){
   </div>`;
 }
 
+function databaseModes() {
+  return [30, uniqueDatabaseCount, bank.questions.length];
+}
+
 function startChosenQuiz(){
   if(subject!=='variants'){
-    if(bank.questions.length>=mode)start(bank.questions,mode);
+    let count = mode;
+    if (mode === 'random') {
+      const counts = databaseModes();
+      count = counts[Math.floor(Math.random() * counts.length)];
+    }
+    // The supplied 200-question set matches q1–q200. Select it before shuffling.
+    const source = subject === 'databases' && count === uniqueDatabaseCount
+      ? bank.questions.slice(0, count) : bank.questions;
+    if(source.length>=count)start(source,count);
     return;
   }
   const variants=bank.variants;
@@ -338,7 +351,33 @@ function answeredCount() {
   return session.answers.filter(answer => answer !== null).length;
 }
 
+function modeTitle(count) {
+  if (count === 30) return 'Короткий тест';
+  if (subject !== 'databases') return 'Полный тест';
+  return count === uniqueDatabaseCount ? 'Полный без повторов' : 'Все вопросы';
+}
+
+function databaseModePicker() {
+  return `<div class="variant-picker" role="group" aria-label="Количество вопросов">
+    <div class="variant-options">
+      ${databaseModes().map(n => `
+        <button type="button" class="variant-choice" data-mode="${n}" aria-pressed="${mode === n}"
+            aria-label="${questionCount(n)} — ${modeTitle(n)}">
+          <span class="variant-choice-number">${n}</span>
+          <span class="variant-choice-label">${modeTitle(n)}</span>
+          <span class="radio" aria-hidden="true"></span>
+        </button>`).join('')}
+    </div>
+    <button type="button" class="variant-random" data-mode="random" aria-pressed="${mode === 'random'}">
+      <span class="variant-random-icon" aria-hidden="true">⇄</span>
+      <span class="variant-random-copy"><strong>Случайный режим</strong><small>Выберем один из трёх при старте</small></span>
+      <span class="radio" aria-hidden="true"></span>
+    </button>
+  </div>`;
+}
+
 function modePicker(count) {
+  if (subject === 'databases') return databaseModePicker();
   function choice(n, title, description) {
     return `<button class="mode ${mode === n ? 'selected' : ''}" data-mode="${n}" aria-pressed="${mode === n}">
       <span class="mode-top"><span class="number">${n}<small>вопросов</small></span><span class="radio" aria-hidden="true"></span></span>
@@ -363,7 +402,7 @@ function home() {
   const last = previous && previous !== invalid && previous.finished ? previous : null;
   main.innerHTML = `<section class="hero hero--split session-screen" data-enter><div class="wrap"><div class="hero-text home-layout">
     <button class="cat-stage cat-change" type="button" aria-label="Показать других котов" title="Показать других котов">${catPictures()}</button>
-    <div class="setup app-frame${isVariants ? ' exam-setup' : ''}" data-visual>
+    <div class="setup app-frame${isVariants || subject === 'databases' ? ' exam-setup' : ''}" data-visual>
       ${warningSlot}
       ${canResume ? `<div class="resume">
         <span>${variantLabel(session.variant) || 'Сохранённый тест'} <b id="resume-count">${answeredCount()}/${session.questions.length}</b></span>
@@ -378,8 +417,9 @@ function home() {
   </div></div></section>`;
   const modes = document.querySelectorAll('[data-mode]');
   modes.forEach(button => button.onclick = () => {
-    if (mode === Number(button.dataset.mode)) return;
-    mode = Number(button.dataset.mode);
+    const next = button.dataset.mode === 'random' ? 'random' : Number(button.dataset.mode);
+    if (mode === next) return;
+    mode = next;
     modes.forEach(choice => {
       choice.setAttribute('aria-pressed', String(choice === button));
       choice.classList.toggle('selected', choice === button);
@@ -621,7 +661,7 @@ function ranking() {
     return `<h3>${title}</h3><ol>${entries.map(row => {
       const variant = variantLabel(row.variant);
       const mode = row.isRetry ? 'Повтор' : row.isRetry === false
-        ? variant ? 'Тест' : row.total === 30 ? 'Короткий тест' : 'Полный тест'
+        ? variant ? 'Тест' : modeTitle(row.total)
         : 'Режим не указан';
       return `<li>${[mode, variant, new Date(row.date).toLocaleDateString('ru-RU')].filter(Boolean).join(' · ')}
         <span>${row.correct} из ${row.total} · <b>${formatPercent(row.correct, row.total)}%</b></span></li>`;

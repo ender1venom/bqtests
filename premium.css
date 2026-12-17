@@ -220,6 +220,27 @@ body[data-view="quiz"] .subject-switch,.subject-switch[hidden]{display:none}
   padding: 12px 15px;
 }
 
+.variant-choice[data-mode] {
+  grid-template-rows: auto 1fr;
+  align-items: start;
+}
+
+.variant-choice[data-mode] .variant-choice-label {
+  text-wrap: balance;
+}
+
+@media (max-width: 380px) {
+  .variant-choice[data-mode] { padding-inline: 7px; }
+  .variant-choice[data-mode] .variant-choice-label { font-size: 11px; }
+  .variant-choice[data-mode] .variant-choice-number { font-size: 24px; }
+}
+
+@media (min-width: 768px) and (max-width: 879px) {
+  .variant-choice[data-mode] { padding-inline: 9px; }
+  .variant-choice[data-mode] .variant-choice-number { font-size: 28px; }
+  .variant-choice[data-mode] .radio { right: 8px; }
+}
+
 .variant-random-icon {
   display: grid;
   width: 36px;
